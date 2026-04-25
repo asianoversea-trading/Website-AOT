@@ -14,6 +14,12 @@ Updated: 2026-04-19
 - `NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET`
   - Public Storage bucket name used by the CMS media uploader
   - Default in code is `website-assets`
+- `ADMIN_SESSION_SECRET`
+  - Server-only secret for signed superadmin sessions
+  - Use a random 48+ byte value
+- `SUPABASE_SERVICE_ROLE_KEY`
+  - Server-only Supabase service role key for CMS writes, PIN verification, and contact form inserts
+  - Never expose this with a `NEXT_PUBLIC_` prefix
 
 Use `.env.example` as the minimal template for a new environment.
 

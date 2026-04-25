@@ -1,6 +1,6 @@
 "use server";
 
-import { supabase } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { updateTag, revalidatePath } from "next/cache";
 import { assertAdminSession } from "@/lib/admin-auth";
 
@@ -8,7 +8,7 @@ export async function savePageContent(pageName: string, content: unknown) {
   try {
     await assertAdminSession();
 
-    const { error } = await supabase.from("page_content").upsert(
+    const { error } = await getSupabaseAdmin().from("page_content").upsert(
       {
         page_name: pageName,
         content,
@@ -38,7 +38,7 @@ export async function saveProduct(product: { id: string; [key: string]: unknown 
   try {
     await assertAdminSession();
 
-    const { error } = await supabase.from("products").upsert(
+    const { error } = await getSupabaseAdmin().from("products").upsert(
       {
         ...product,
         updated_at: new Date().toISOString(),
@@ -66,7 +66,7 @@ export async function reorderProducts(productOrders: { id: string; sort_order: n
   try {
     await assertAdminSession();
 
-    const { error } = await supabase
+    const { error } = await getSupabaseAdmin()
       .from("products")
       .upsert(productOrders, { onConflict: "id" });
 

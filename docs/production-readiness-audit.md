@@ -51,9 +51,16 @@ Critical security expectations:
 
 - `admin_config` must not allow public write access.
 - `page_content` and `products` should not allow anonymous writes in production.
-- `contact_inquiries` may allow anonymous insert only if protected by server-side validation and spam controls.
+- `contact_inquiries` should not allow anonymous writes directly; public form submissions should go through `/api/contact`.
 - CMS write operations must require the signed admin session cookie.
 - `ADMIN_SESSION_SECRET` must be configured in production.
+- `SUPABASE_SERVICE_ROLE_KEY` must be configured only on the production server, never exposed with a `NEXT_PUBLIC_` prefix.
+
+After server env vars are set and deployed, run:
+
+```sql
+-- Paste lib/production_rls_lockdown.sql
+```
 
 ## 3. Backup and restore workflow
 

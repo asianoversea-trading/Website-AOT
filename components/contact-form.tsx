@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { supabase } from "@/lib/supabase";
 
 type ContactFormProps = {
   copy: {
@@ -72,17 +71,13 @@ export function ContactForm({ copy, lang }: ContactFormProps) {
     setIsLoading(true);
     
     try {
-      const { error } = await supabase
-        .from('contact_inquiries')
-        .insert([{
-          name: formData.name,
-          email: formData.email,
-          subject: formData.subject,
-          message: `${formData.message}\n\nTimeline: ${formData.timeline}`,
-          status: 'New'
-        }]);
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
 
-      if (error) throw error;
+      if (!response.ok) throw new Error("Failed to submit contact form");
       
       setIsSubmitted(true);
       setFormData({
