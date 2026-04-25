@@ -28,15 +28,41 @@ export default function LoginPage() {
   const router = useRouter();
 
   useEffect(() => {
-    const session = localStorage.getItem("aot_admin_session");
-    if (session === "active") {
-      router.replace("/superadmin");
-    }
+    let cancelled = false;
+
+    const checkExistingSession = async () => {
+      const session = localStorage.getItem("aot_admin_session");
+      const expiresAt = Number(localStorage.getItem("aot_admin_session_expires_at") || "0");
+
+      if (session !== "active" || expiresAt <= Date.now()) {
+        localStorage.removeItem("aot_admin_session");
+        localStorage.removeItem("aot_admin_session_expires_at");
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/admin/session", { cache: "no-store" });
+        const { authenticated } = await res.json();
+
+        if (!cancelled && authenticated) {
+          router.replace("/superadmin");
+        }
+      } catch {
+        localStorage.removeItem("aot_admin_session");
+        localStorage.removeItem("aot_admin_session_expires_at");
+      }
+    };
+
+    void checkExistingSession();
 
     const timer = setTimeout(() => {
       inputRefs[0].current?.focus();
     }, 500);
-    return () => clearTimeout(timer);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [router, inputRefs]);
 
   const handleChange = (index: number, value: string) => {

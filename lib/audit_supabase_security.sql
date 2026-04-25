@@ -21,7 +21,7 @@ select
 from information_schema.role_table_grants
 where table_schema = 'public'
   and table_name in ('page_content', 'products', 'contact_inquiries', 'admin_config')
-  and grantee in ('anon', 'authenticated')
+  and grantee in ('anon', 'authenticated', 'service_role')
 order by table_name, grantee, privilege_type;
 
 select

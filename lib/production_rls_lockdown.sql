@@ -5,6 +5,7 @@
 begin;
 
 grant usage on schema public to anon, authenticated;
+grant usage on schema public to service_role;
 
 revoke insert, update, delete on public.page_content from anon, authenticated;
 revoke insert, update, delete on public.products from anon, authenticated;
@@ -13,6 +14,11 @@ revoke all on public.admin_config from anon, authenticated;
 
 grant select on public.page_content to anon, authenticated;
 grant select on public.products to anon, authenticated;
+
+grant select, insert, update, delete on public.page_content to service_role;
+grant select, insert, update, delete on public.products to service_role;
+grant select, insert, update, delete on public.contact_inquiries to service_role;
+grant select, insert, update, delete on public.admin_config to service_role;
 
 alter table public.page_content enable row level security;
 alter table public.products enable row level security;
