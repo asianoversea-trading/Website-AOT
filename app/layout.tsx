@@ -1,9 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Prompt, Montserrat, Open_Sans } from "next/font/google";
+import { JsonLd, getOrganizationSchema, getLocalBusinessSchema } from "@/components/json-ld";
+import { ScrollReveal } from "@/components/scroll-reveal";
 
 import "./globals.css";
 
-const fallbackSiteUrl = "http://localhost:3000";
+const fallbackSiteUrl = "https://aotfruit.com";
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
 
 function getMetadataBase() {
@@ -17,7 +19,13 @@ function getMetadataBase() {
   return new URL(fallbackSiteUrl);
 }
 
-// Montserrat: preload=true since it's used on every hero h1/h2 (LCP font)
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  themeColor: "#002548",
+};
+
 const montserrat = Montserrat({
   subsets: ["latin"],
   variable: "--font-montserrat",
@@ -26,16 +34,14 @@ const montserrat = Montserrat({
   preload: true,
 });
 
-// Prompt: Thai script — preload only the weights actually used
 const prompt = Prompt({
   weight: ["400", "600", "700"],
   subsets: ["thai", "latin"],
   display: "swap",
   variable: "--font-prompt",
-  preload: true, // Thai hero text is part of LCP on localized pages
+  preload: true,
 });
 
-// Open Sans: body text — subset to latin only, swap display
 const openSans = Open_Sans({
   subsets: ["latin"],
   variable: "--font-open-sans",
@@ -44,11 +50,16 @@ const openSans = Open_Sans({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
+  const baseUrl = getMetadataBase().toString().replace(/\/$/, "");
+
   return {
     metadataBase: getMetadataBase(),
-    title: "Asian Overseas Trading | Premium Thai Fruit Export to China",
+    title: {
+      default: "Asian Overseas Trading | Premium Thai Fruit Export to China",
+      template: "%s | Asian Overseas Trading",
+    },
     description:
-      "Connecting premium Thai fruits to global markets with professional logistics and sourcing excellence.",
+      "Connecting premium Thai fruits like Monthong Durian and Nam Dok Mai Mango to global markets with professional logistics and sourcing excellence.",
     keywords: [
       "fruit export",
       "Thailand fruit",
@@ -61,24 +72,53 @@ export async function generateMetadata(): Promise<Metadata> {
       "泰国榴莲",
       "泰国椰子",
       "AOT Fruit",
+      "Thai Durian Wholesale",
+      "Premium Fruit Sourcing",
     ],
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-video-preview': -1,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+      },
+    },
     other: {
       "renderer": "webkit",
       "force-rendering": "webkit",
       "applicable-device": "pc,mobile",
     },
     alternates: {
-      canonical: "/th",
+      canonical: `${baseUrl}/th`,
       languages: {
-        "th-TH": "/th",
-        "en-US": "/en",
-        "zh-CN": "/zh",
+        "th-TH": `${baseUrl}/th`,
+        "en-US": `${baseUrl}/en`,
+        "zh-CN": `${baseUrl}/zh`,
+        "x-default": `${baseUrl}/th`,
       },
     },
     openGraph: {
+      type: "website",
+      siteName: "Asian Overseas Trading",
       title: "Asian Overseas Trading | Premium Thai Fruit Export to China",
       description:
         "Connecting premium Thai fruits to global markets with professional logistics and sourcing excellence.",
+      images: [
+        {
+          url: "/images/hero-home.jpg",
+          width: 1200,
+          height: 630,
+          alt: "Asian Overseas Trading - Premium Fruit Export",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Asian Overseas Trading | Premium Thai Fruit Export",
+      description: "Leading exporter of premium Thai Durian and tropical fruits to China.",
       images: ["/images/hero-home.jpg"],
     },
   };
@@ -89,16 +129,23 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const baseUrl = getMetadataBase().toString().replace(/\/$/, "");
+
   return (
-    <html lang="th" className={`${prompt.variable} ${montserrat.variable} ${openSans.variable} scroll-smooth`} data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html
+      lang="th"
+      className={`${prompt.variable} ${montserrat.variable} ${openSans.variable} scroll-smooth`}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <head>
+        {/* Structured Data for AEO (Answer Engine Optimization) */}
+        <JsonLd data={getOrganizationSchema(baseUrl)} />
+        <JsonLd data={getLocalBusinessSchema(baseUrl)} />
+
         {/* Preconnect to Supabase to speed up DB fetching in China/HK */}
         {supabaseUrl ? <link rel="preconnect" href={supabaseUrl} /> : null}
         {supabaseUrl ? <link rel="dns-prefetch" href={supabaseUrl} /> : null}
-
-        {/* Preconnect to Google Fonts for faster font loading */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
 
         {/* China Browser Engine Rendering Compatibility */}
         <meta name="renderer" content="webkit" />
@@ -106,6 +153,7 @@ export default async function RootLayout({
 
         {/* Theme Persistence Script - Prevents "Flash" on load */}
         <script
+          id="theme-strategy"
           dangerouslySetInnerHTML={{
             __html: `
               (function() {
@@ -119,6 +167,7 @@ export default async function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col antialiased" suppressHydrationWarning>
+        <ScrollReveal />
         {children}
       </body>
     </html>

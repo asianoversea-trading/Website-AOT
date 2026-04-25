@@ -7,7 +7,11 @@
     "dev:turbo": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "audit:assets": "node lib/audit_supabase_asset_coverage.mjs",
+    "audit:public": "node lib/audit_public_seo_and_performance.mjs",
+    "backup:content": "node lib/export_supabase_content_snapshot.mjs",
+    "optimize:assets": "node lib/optimize_public_assets.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.103.0",

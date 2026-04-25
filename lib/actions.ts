@@ -1,97 +1,99 @@
 "use server";
 
-import { revalidateTag } from "next/cache";
 import { supabase } from "@/lib/supabase";
+import { updateTag, revalidatePath } from "next/cache";
+import { assertAdminSession } from "@/lib/admin-auth";
 
-/**
- * Server Action สำหรับบันทึกเนื้อหาหน้าเว็บและล้างแคชทันที
- */
 export async function savePageContent(pageName: string, content: unknown) {
   try {
+    await assertAdminSession();
+
     const { error } = await supabase.from("page_content").upsert(
       {
         page_name: pageName,
         content,
         updated_at: new Date().toISOString(),
       },
-      { onConflict: "page_name" }
+      { onConflict: "page_name" },
     );
 
     if (error) throw error;
 
-    // ล้างแคชตามชื่อหน้าที่ระบุ
-    const cacheTags: Record<string, string> = {
-      about: "about-page-data",
-      home: "home-data",
-      products: "products-data",
-      products_page: "products-data",
-      logistics: "logistics-data",
-      contact: "contact-page-data",
-    };
-
-    const tagToRevalidate = cacheTags[pageName];
-    if (tagToRevalidate) {
-      revalidateTag(tagToRevalidate, "max");
-      console.log(`[Server Action] Revalidated tag: ${tagToRevalidate}`);
-    }
+    // Invalidate the cache for the specific page and the general page-content tag
+    updateTag("page-content");
+    updateTag(pageName);
+    revalidatePath("/", "layout"); // Revalidate all pages to be safe
 
     return { success: true };
   } catch (error: unknown) {
     console.error(`[Server Action] Error saving ${pageName}:`, error);
-    return { success: false, error: error instanceof Error ? error.message : "Unknown error" };
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Unknown error",
+    };
   }
 }
 
-/**
- * Server Action สำหรับบันทึกสินค้าแต่ละชิ้น (เพิ่ม/แก้ไข)
- */
 export async function saveProduct(product: { id: string; [key: string]: unknown }) {
   try {
+    await assertAdminSession();
+
     const { error } = await supabase.from("products").upsert(
       {
         ...product,
         updated_at: new Date().toISOString(),
       },
-      { onConflict: "id" }
+      { onConflict: "id" },
     );
 
     if (error) throw error;
 
-    // สินค้าจะส่งผลต่อทั้งหน้า Home และหน้า Products
-    revalidateTag("products-data", "max");
-    revalidateTag("home-data", "max");
-    
+    // Invalidate product caches
+    updateTag("products");
+    revalidatePath("/products");
+
     return { success: true };
   } catch (error: unknown) {
     console.error("[Server Action] Error saving product:", error);
-    return { success: false, error: error instanceof Error ? error.message : "Unknown error" };
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Unknown error",
+    };
   }
 }
 
-/**
- * Server Action สำหรับจัดลำดับสินค้าใหม่
- */
 export async function reorderProducts(productOrders: { id: string; sort_order: number }[]) {
   try {
-    // ใช้ upsert เพื่ออัปเดต sort_order ของหลายแถวพร้อมกัน
-    const { error } = await supabase.from("products").upsert(productOrders, { onConflict: "id" });
+    await assertAdminSession();
+
+    const { error } = await supabase
+      .from("products")
+      .upsert(productOrders, { onConflict: "id" });
 
     if (error) throw error;
 
-    revalidateTag("products-data", "max");
-    revalidateTag("home-data", "max");
-    
+    updateTag("products");
+    revalidatePath("/products");
+
     return { success: true };
   } catch (error: unknown) {
     console.error("[Server Action] Error reordering products:", error);
-    return { success: false, error: error instanceof Error ? error.message : "Unknown error" };
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Unknown error",
+    };
   }
 }
 
-/**
- * Server Action สำหรับล้างแคชแบบกำหนดเอง
- */
-export async function refreshCache(tag: string) {
-  revalidateTag(tag, "max");
+export async function refreshCache() {
+  await assertAdminSession();
+
+  updateTag("page-content");
+  updateTag("home");
+  updateTag("about");
+  updateTag("products");
+  updateTag("logistics");
+  updateTag("contact");
+  revalidatePath("/", "layout");
   return { success: true };
 }

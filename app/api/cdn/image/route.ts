@@ -2,6 +2,24 @@ import { NextRequest, NextResponse } from "next/server";
 import path from "path";
 import fs from "fs/promises";
 import sharp from "sharp";
+import { cacheLife } from "next/cache";
+
+async function getOptimizedImage(src: string, width: number, quality: number, format: "avif" | "webp") {
+  'use cache'
+  cacheLife('weeks');
+
+  const filePath = path.join(process.cwd(), "public", src);
+  const imageBuffer = await fs.readFile(filePath);
+
+  const optimizedImage = await sharp(imageBuffer)
+    .resize({ width, withoutEnlargement: true })
+    [format]({ quality })
+    .toBuffer();
+
+  // Return as base64 or Buffer-like for serializability in cache if needed, 
+  // but 'use cache' in Next.js 16 handles many return types.
+  return Array.from(new Uint8Array(optimizedImage));
+}
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -14,19 +32,15 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const filePath = path.join(process.cwd(), "public", src);
-    const imageBuffer = await fs.readFile(filePath);
+    const acceptHeader = request.headers.get("accept") || "";
+    const format = acceptHeader.includes("image/avif") ? "avif" : "webp";
 
-    const optimizedImage = await sharp(imageBuffer)
-      .resize({ width, withoutEnlargement: true })
-      .webp({ quality })
-      .toBuffer();
-
-    const body = new Uint8Array(optimizedImage);
+    const imageDataArray = await getOptimizedImage(src, width, quality, format);
+    const body = new Uint8Array(imageDataArray);
 
     return new NextResponse(body, {
       headers: {
-        "Content-Type": "image/webp",
+        "Content-Type": `image/${format}`,
         "Cache-Control": "public, max-age=31536000, immutable",
       },
     });

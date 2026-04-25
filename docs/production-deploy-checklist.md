@@ -11,6 +11,9 @@ Updated: 2026-04-19
   - Public Supabase project URL
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
   - Public anon key used by the current app code
+- `NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET`
+  - Public Storage bucket name used by the CMS media uploader
+  - Default in code is `website-assets`
 
 Use `.env.example` as the minimal template for a new environment.
 
@@ -31,6 +34,11 @@ Use `.env.example` as the minimal template for a new environment.
 - Confirm no internal public navigation still links to the legacy non-locale paths
 
 ## Media/CDN work before production
+
+- Confirm the Supabase Storage bucket exists in the production project:
+  - Bucket name must match `NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET`
+  - If you keep the default, create `website-assets`
+  - For CMS uploads, the bucket should be public or have policies that allow the current client flow
 
 - Re-encode the largest assets before deploy:
   - `public/images/team-logistics.jpg`
@@ -83,11 +91,20 @@ Use `.env.example` as the minimal template for a new environment.
 ```bash
 npm run build
 node node_modules/typescript/bin/tsc --noEmit
+npm run lint
+npm run audit:assets
+npm run audit:public
 ```
 
 ## Recommended next step
 
-Install media tooling on the build workstation before the next round so the oversized assets can be re-encoded safely:
+Run the local asset optimizer and review the generated files before uploading them to Supabase Storage:
+
+```bash
+npm run optimize:assets
+```
+
+Install media tooling on the build workstation so the oversized video can be re-encoded safely:
 
 - `ffmpeg` for `mp4`
 - `ImageMagick` or a WebP-capable image pipeline for hero images

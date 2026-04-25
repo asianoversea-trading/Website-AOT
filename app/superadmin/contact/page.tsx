@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { CmsAssetUploadButton } from "@/components/cms-asset-upload-button";
+import { CmsLanguageTabs } from "@/components/cms-language-tabs";
 import { CmsSaveToast, type CmsSaveStatus } from "@/components/cms-save-toast";
 import { savePageContent } from "@/lib/actions";
 
@@ -168,24 +169,6 @@ const defaultContent: ContactContent = {
   },
 };
 
-function LanguageTabs({ activeLang, onChange }: { activeLang: Locale; onChange: (lang: Locale) => void }) {
-  return (
-    <div className="flex bg-white p-2 rounded-[2rem] w-fit shadow-sm border border-slate-100 ring-4 ring-slate-50">
-      {(["th", "en", "zh"] as const).map((lang) => (
-        <button
-          key={lang}
-          onClick={() => onChange(lang)}
-          className={`px-8 py-3 rounded-[1.5rem] text-sm font-bold uppercase tracking-widest transition-all ${
-            activeLang === lang ? "bg-[#002548] text-white shadow-lg" : "text-slate-400 hover:text-slate-600 hover:bg-slate-50"
-          }`}
-        >
-          {lang}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 export default function ContactAdmin() {
   const [activeLang, setActiveLang] = useState<Locale>("th");
   const [content, setContent] = useState<ContactContent>(defaultContent);
@@ -332,7 +315,7 @@ export default function ContactAdmin() {
         }}
       />
 
-      <LanguageTabs activeLang={activeLang} onChange={setActiveLang} />
+      <CmsLanguageTabs activeLang={activeLang} onChange={setActiveLang} />
 
       <div className="space-y-10">
         <section className="bg-white border border-slate-100 rounded-[3rem] shadow-sm overflow-hidden">
@@ -350,13 +333,16 @@ export default function ContactAdmin() {
               <textarea className="w-full px-5 py-4 bg-slate-50 rounded-2xl min-h-[120px]" value={langContent.introBody} onChange={(e) => updateLang("introBody", e.target.value)} placeholder="Intro body" />
               
             </div>
-            <CmsAssetUploadButton
-              src={content.images.hero}
-              alt="Contact hero preview"
-              aspectClassName="aspect-video"
-              onUploaded={(url) => updateImage("hero", url)}
-              pathPrefix="contact"
-            />
+            <div className="space-y-2">
+              <CmsAssetUploadButton
+                src={content.images.hero}
+                alt="Contact hero preview"
+                aspectClassName="aspect-video"
+                onUploaded={(url) => updateImage("hero", url)}
+                pathPrefix="contact"
+              />
+              <p className="text-center text-[11px] font-semibold text-[#002548]/70">ขนาดแนะนำ: 1920 x 1080 px</p>
+            </div>
           </div>
         </section>
 
@@ -374,13 +360,16 @@ export default function ContactAdmin() {
               ))}
               
             </div>
-            <CmsAssetUploadButton
-              src={content.images.office}
-              alt="Office preview"
-              aspectClassName="aspect-[4/3]"
-              onUploaded={(url) => updateImage("office", url)}
-              pathPrefix="contact"
-            />
+            <div className="space-y-2">
+              <CmsAssetUploadButton
+                src={content.images.office}
+                alt="Office preview"
+                aspectClassName="aspect-[4/3]"
+                onUploaded={(url) => updateImage("office", url)}
+                pathPrefix="contact"
+              />
+              <p className="text-center text-[11px] font-semibold text-[#002548]/70">ขนาดแนะนำ: 1200 x 900 px</p>
+            </div>
           </div>
         </section>
 

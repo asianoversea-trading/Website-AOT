@@ -6,6 +6,15 @@ export type ProductKey =
   | "jackfruit"
   | "pineapple";
 
+export const productKeys: ProductKey[] = [
+  "durian",
+  "coconut",
+  "mango",
+  "mangosteen",
+  "jackfruit",
+  "pineapple",
+];
+
 function normalize(value?: string) {
   return (value ?? "").trim().toLowerCase();
 }

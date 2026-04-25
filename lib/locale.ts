@@ -3,13 +3,18 @@ export const LOCALE_COOKIE = "preferred-locale";
 export const locales: Locale[] = ["th", "en", "zh"];
 export const defaultLocale: Locale = "th";
 
-export function isLocale(value?: string): value is Locale {
-  return value === "th" || value === "en" || value === "zh";
+function normalizeLocaleInput(value?: string | string[]) {
+  return Array.isArray(value) ? value[0] : value;
 }
 
-export function getLocale(value?: string): Locale {
+export function isLocale(value?: string | string[]): value is Locale {
+  const normalized = normalizeLocaleInput(value);
+  return normalized === "th" || normalized === "en" || normalized === "zh";
+}
+
+export function getLocale(value?: string | string[]): Locale {
   if (isLocale(value)) {
-    return value;
+    return normalizeLocaleInput(value) as Locale;
   }
   return defaultLocale;
 }
@@ -75,8 +80,11 @@ export function switchLocalePath(pathname: string, locale: Locale) {
  * 2. ถ้าไม่มี ตรวจจาก Cookie
  * 3. ถ้าไม่มีเลย ใช้ 'th'
  */
-export function resolveLocale(searchLang?: string, cookieLang?: string): Locale {
-  if (isLocale(searchLang)) return searchLang;
-  if (isLocale(cookieLang)) return cookieLang;
+export function resolveLocale(
+  searchLang?: string | string[],
+  cookieLang?: string | string[],
+): Locale {
+  if (isLocale(searchLang)) return normalizeLocaleInput(searchLang) as Locale;
+  if (isLocale(cookieLang)) return normalizeLocaleInput(cookieLang) as Locale;
   return defaultLocale;
 }

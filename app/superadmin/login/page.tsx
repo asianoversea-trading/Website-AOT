@@ -76,6 +76,7 @@ export default function LoginPage() {
       const { success } = await res.json();
       if (success) {
         localStorage.setItem("aot_admin_session", "active");
+        localStorage.setItem("aot_admin_session_expires_at", String(Date.now() + 8 * 60 * 60 * 1000));
         router.replace("/superadmin");
       } else {
         setLoading(false);

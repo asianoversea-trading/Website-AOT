@@ -24,10 +24,11 @@ export function ProductCategoriesHome({
         <Link
           key={item.id}
           href={withLang("/products", locale)}
-          className="group text-center transition-transform duration-200 active:scale-[0.97]"
+          className="group reveal-on-scroll text-center transition-transform duration-200 active:scale-[0.97]"
+          style={{ transitionDelay: `${index * 100}ms` }}
         >
           <div
-            className={`mx-auto flex aspect-square w-full max-w-[13rem] items-center justify-center overflow-hidden rounded-full border shadow-[0_14px_30px_rgba(31,36,32,0.08)] transition duration-500 group-hover:-translate-y-1 group-hover:shadow-[0_20px_36px_rgba(31,36,32,0.14)] ${
+            className={`mx-auto flex aspect-square w-full max-w-[13rem] items-center justify-center overflow-hidden rounded-full border shadow-[0_14px_30px_rgba(31,36,32,0.08)] transition duration-500 group-hover:-translate-y-2 group-hover:shadow-[0_20px_36px_rgba(31,36,32,0.14)] ${
               index === 0 ? "border-[#95bb72] ring-4 ring-[#eef4df]" : "border-[#eef1e4]"
             } ${item.is_in_season === false ? "opacity-90 grayscale-[0.6]" : ""}`}
           >

@@ -101,16 +101,22 @@ export function SuperAdminLayoutClient({
       setMounted(true);
     });
 
-    const checkAuth = () => {
+    const checkAuth = async () => {
       const session = localStorage.getItem("aot_admin_session");
+      const expiresAt = Number(localStorage.getItem("aot_admin_session_expires_at") || "0");
       const isLoginPage = pathname === "/superadmin/login";
+      const hasLocalSession = session === "active" && expiresAt > Date.now();
+      const res = await fetch("/api/admin/session", { cache: "no-store" });
+      const { authenticated } = await res.json();
 
-      if (session === "active") {
+      if (hasLocalSession && authenticated) {
         setAuthorized(true);
         if (isLoginPage) {
           router.replace("/superadmin");
         }
       } else {
+        localStorage.removeItem("aot_admin_session");
+        localStorage.removeItem("aot_admin_session_expires_at");
         setAuthorized(false);
         if (!isLoginPage) {
           router.replace("/superadmin/login");
@@ -124,6 +130,8 @@ export function SuperAdminLayoutClient({
 
   const handleLogout = () => {
     localStorage.removeItem("aot_admin_session");
+    localStorage.removeItem("aot_admin_session_expires_at");
+    void fetch("/api/admin/session", { method: "DELETE" });
     setAuthorized(false);
     router.replace("/superadmin/login");
   };

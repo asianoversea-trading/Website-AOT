@@ -1,20 +1,17 @@
 import HomePage from "@/app/page";
-import { locales, type Locale } from "@/lib/locale";
-
-type LocalizedPageProps = {
-  params: Promise<{ lang: Locale }>;
-};
-
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return locales.map((lang) => ({ lang }));
-}
+import { type LocalizedPageProps } from "@/lib/types";
 
 export default async function LocalizedHomePage({
   params,
+  searchParams,
 }: LocalizedPageProps) {
   const { lang } = await params;
+  const resolvedSearchParams = await searchParams;
 
-  return <HomePage searchParams={Promise.resolve({ lang })} />;
+  return (
+    <HomePage 
+      params={Promise.resolve({})} 
+      searchParams={Promise.resolve({ ...resolvedSearchParams, lang })} 
+    />
+  );
 }

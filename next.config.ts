@@ -28,6 +28,8 @@ if (supabaseUrl) {
 const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
+  outputFileTracingRoot: process.cwd(),
+  cacheComponents: true,
   // Tree-shake icon/utility libraries to only ship used modules
   experimental: {
     optimizePackageImports: ["lucide-react", "@heroicons/react"],

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { resolveStorageAssetUrl } from "@/lib/storage-asset-url";
 
 type HeroBackgroundVideoProps = {
   className?: string;
@@ -12,6 +13,7 @@ type HeroBackgroundVideoProps = {
 export function HeroBackgroundVideo({ className, src, poster }: HeroBackgroundVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isVideoReady, setIsVideoReady] = useState(false);
+  const resolvedSrc = resolveStorageAssetUrl(src);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -57,7 +59,7 @@ export function HeroBackgroundVideo({ className, src, poster }: HeroBackgroundVi
       video.removeEventListener("loadeddata", handleReady);
       video.removeEventListener("canplay", handleReady);
     };
-  }, [src]);
+  }, [resolvedSrc]);
 
   return (
     <>
@@ -84,7 +86,7 @@ export function HeroBackgroundVideo({ className, src, poster }: HeroBackgroundVi
         playsInline
         preload="auto"
       >
-        <source src={src} type="video/mp4" />
+        <source src={resolvedSrc} type="video/mp4" />
       </video>
     </>
   );

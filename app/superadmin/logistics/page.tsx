@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { CmsAssetUploadButton } from "@/components/cms-asset-upload-button";
+import { CmsLanguageTabs } from "@/components/cms-language-tabs";
 import { CmsSaveToast, type CmsSaveStatus } from "@/components/cms-save-toast";
 import { savePageContent } from "@/lib/actions";
 
@@ -175,24 +176,6 @@ const defaultContent: LogisticsContent = {
   },
 };
 
-function LanguageTabs({ activeLang, onChange }: { activeLang: Locale; onChange: (lang: Locale) => void }) {
-  return (
-    <div className="flex bg-white p-2 rounded-[2rem] w-fit shadow-sm border border-slate-100 ring-4 ring-slate-50">
-      {(["th", "en", "zh"] as const).map((lang) => (
-        <button
-          key={lang}
-          onClick={() => onChange(lang)}
-          className={`px-8 py-3 rounded-[1.5rem] text-sm font-bold uppercase tracking-widest transition-all ${
-            activeLang === lang ? "bg-[#002548] text-white shadow-lg" : "text-slate-400 hover:text-slate-600 hover:bg-slate-50"
-          }`}
-        >
-          {lang}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 export default function LogisticsAdmin() {
   const [activeLang, setActiveLang] = useState<Locale>("th");
   const [content, setContent] = useState<LogisticsContent>(defaultContent);
@@ -341,7 +324,7 @@ export default function LogisticsAdmin() {
         }}
       />
 
-      <LanguageTabs activeLang={activeLang} onChange={setActiveLang} />
+      <CmsLanguageTabs activeLang={activeLang} onChange={setActiveLang} />
 
       <div className="space-y-10">
         <section className="bg-white border border-slate-100 rounded-[3rem] shadow-sm overflow-hidden">
@@ -359,13 +342,16 @@ export default function LogisticsAdmin() {
             </div>
             <div className="space-y-4">
               <div className="rounded-[2rem] bg-slate-900 text-white p-6 text-sm">{content.images.heroVideo}</div>
-              <CmsAssetUploadButton
-                src={content.images.heroPoster}
-                alt="Hero poster preview"
-                aspectClassName="aspect-video"
-                onUploaded={(url) => updateImage("heroPoster", url)}
-                pathPrefix="logistics"
-              />
+              <div className="space-y-2">
+                <CmsAssetUploadButton
+                  src={content.images.heroPoster}
+                  alt="Hero poster preview"
+                  aspectClassName="aspect-video"
+                  onUploaded={(url) => updateImage("heroPoster", url)}
+                  pathPrefix="logistics"
+                />
+                <p className="text-center text-[11px] font-semibold text-[#002548]/70">ขนาดแนะนำ: 1920 x 1080 px</p>
+              </div>
             </div>
           </div>
         </section>
@@ -380,13 +366,16 @@ export default function LogisticsAdmin() {
                 <input key={index} className="w-full px-5 py-4 bg-slate-50 rounded-2xl" value={point} onChange={(e) => updateSupportPoint(index, e.target.value)} placeholder={`Support point ${index + 1}`} />
               ))}
             </div>
-            <CmsAssetUploadButton
-              src={content.images.route}
-              alt="Route preview"
-              aspectClassName="aspect-[4/3]"
-              onUploaded={(url) => updateImage("route", url)}
-              pathPrefix="logistics"
-            />
+            <div className="space-y-2">
+              <CmsAssetUploadButton
+                src={content.images.route}
+                alt="Route preview"
+                aspectClassName="aspect-[4/3]"
+                onUploaded={(url) => updateImage("route", url)}
+                pathPrefix="logistics"
+              />
+              <p className="text-center text-[11px] font-semibold text-[#002548]/70">ขนาดแนะนำ: 1200 x 900 px</p>
+            </div>
           </div>
         </section>
 
@@ -418,13 +407,16 @@ export default function LogisticsAdmin() {
           <div className="p-8 space-y-5">
             <input className="w-full px-5 py-4 bg-slate-50 rounded-2xl" value={langContent.processTitle} onChange={(e) => updateLang("processTitle", e.target.value)} placeholder="Process title" />
             <textarea className="w-full px-5 py-4 bg-slate-50 rounded-2xl min-h-[140px]" value={langContent.processBody} onChange={(e) => updateLang("processBody", e.target.value)} placeholder="Process body" />
-            <CmsAssetUploadButton
-              src={content.images.packaging}
-              alt="Packaging preview"
-              aspectClassName="aspect-[4/3]"
-              onUploaded={(url) => updateImage("packaging", url)}
-              pathPrefix="logistics"
-            />
+            <div className="space-y-2">
+              <CmsAssetUploadButton
+                src={content.images.packaging}
+                alt="Packaging preview"
+                aspectClassName="aspect-[4/3]"
+                onUploaded={(url) => updateImage("packaging", url)}
+                pathPrefix="logistics"
+              />
+              <p className="text-center text-[11px] font-semibold text-[#002548]/70">ขนาดแนะนำ: 1200 x 900 px</p>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {langContent.processSteps.map((step, index) => (
                 <div key={index} className="rounded-[1.5rem] border border-slate-100 p-4 space-y-3">

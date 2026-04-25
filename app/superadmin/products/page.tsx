@@ -5,6 +5,7 @@ import Image from "next/image";
 import { supabase } from "@/lib/supabase";
 import { AdminPortal } from "@/components/admin-portal";
 import { CmsAssetUploadButton } from "@/components/cms-asset-upload-button";
+import { CmsLanguageTabs } from "@/components/cms-language-tabs";
 import { CmsSaveToast, type CmsSaveStatus } from "@/components/cms-save-toast";
 import { ShoppingBasket } from "lucide-react";
 import { savePageContent, saveProduct, reorderProducts } from "@/lib/actions";
@@ -115,30 +116,6 @@ const defaultPageContent: ProductsPageContent = {
     showcaseTwo: "/images/taizhong1.jpg",
   },
 };
-
-function LanguageTabs({
-  activeLang,
-  onChange,
-}: {
-  activeLang: Locale;
-  onChange: (lang: Locale) => void;
-}) {
-  return (
-    <div className="flex bg-white p-2 rounded-[2rem] w-fit shadow-sm border border-slate-100 ring-4 ring-slate-50">
-      {(["th", "en", "zh"] as const).map((lang) => (
-        <button
-          key={lang}
-          onClick={() => onChange(lang)}
-          className={`px-8 py-3 rounded-[1.5rem] text-sm font-bold uppercase tracking-widest transition-all ${
-            activeLang === lang ? "bg-[#002548] text-white shadow-lg" : "text-slate-400 hover:text-slate-600 hover:bg-slate-50"
-          }`}
-        >
-          {lang}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 export default function ProductManagement() {
   const [activeLang, setActiveLang] = useState<Locale>("th");
@@ -427,7 +404,7 @@ export default function ProductManagement() {
         }}
       />
 
-      <LanguageTabs activeLang={activeLang} onChange={setActiveLang} />
+      <CmsLanguageTabs activeLang={activeLang} onChange={setActiveLang} />
 
       <div className="space-y-10">
         <section className="bg-white border border-slate-100 rounded-[3rem] shadow-sm overflow-hidden">
@@ -444,13 +421,16 @@ export default function ProductManagement() {
                 <input className="w-full px-5 py-4 bg-slate-50 rounded-2xl" value={page.secondaryCta} onChange={(e) => updatePageField("secondaryCta", e.target.value)} placeholder="Secondary CTA" />
               </div>
             </div>
-            <CmsAssetUploadButton
-              src={pageContent.images.hero}
-              alt="Products hero preview"
-              aspectClassName="aspect-video"
-              onUploaded={(url) => updateImage("hero", url)}
-              pathPrefix="products"
-            />
+            <div className="space-y-2">
+              <CmsAssetUploadButton
+                src={pageContent.images.hero}
+                alt="Products hero preview"
+                aspectClassName="aspect-video"
+                onUploaded={(url) => updateImage("hero", url)}
+                pathPrefix="products"
+              />
+              <p className="text-center text-[11px] font-semibold text-[#002548]/70">ขนาดแนะนำ: 1920 x 1080 px</p>
+            </div>
           </div>
         </section>
 
@@ -467,13 +447,16 @@ export default function ProductManagement() {
                 <input key={index} className="w-full px-5 py-4 bg-slate-50 rounded-2xl" value={point} onChange={(e) => updateFlagshipPoint(index, e.target.value)} placeholder={`Flagship point ${index + 1}`} />
               ))}
             </div>
-            <CmsAssetUploadButton
-              src={pageContent.images.flagship}
-              alt="Flagship preview"
-              aspectClassName="aspect-[4/3]"
-              onUploaded={(url) => updateImage("flagship", url)}
-              pathPrefix="products"
-            />
+            <div className="space-y-2">
+              <CmsAssetUploadButton
+                src={pageContent.images.flagship}
+                alt="Flagship preview"
+                aspectClassName="aspect-[4/3]"
+                onUploaded={(url) => updateImage("flagship", url)}
+                pathPrefix="products"
+              />
+              <p className="text-center text-[11px] font-semibold text-[#002548]/70">ขนาดแนะนำ: 1200 x 900 px</p>
+            </div>
           </div>
         </section>
 
@@ -560,6 +543,7 @@ export default function ProductManagement() {
                         }}
                         pathPrefix="products"
                       />
+                      <p className="mt-2 text-center text-[11px] font-semibold text-[#002548]/70">ขนาดแนะนำ: 1600 x 900 px</p>
                     </div>
 
                     {/* Content Section */}
@@ -690,7 +674,7 @@ export default function ProductManagement() {
               </div>
 
               <div className="flex-1 overflow-y-auto p-8 space-y-8">
-                <LanguageTabs activeLang={activeLang} onChange={setActiveLang} />
+                <CmsLanguageTabs activeLang={activeLang} onChange={setActiveLang} />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-4">
                     <input className="w-full px-5 py-4 bg-slate-50 rounded-2xl" value={editingProduct[activeLang].name} onChange={(e) => handleUpdateProduct("name", e.target.value, activeLang)} placeholder="Product name" />
@@ -702,6 +686,7 @@ export default function ProductManagement() {
                       onUploaded={(url) => setEditingProduct({ ...editingProduct, image_url: url })}
                       pathPrefix="products"
                     />
+                    <p className="mt-2 text-center text-[11px] font-semibold text-[#002548]/70">ขนาดแนะนำ: 1200 x 1200 px</p>
                     <label className="flex items-center gap-3 text-sm text-slate-600">
                       <input type="checkbox" checked={editingProduct.is_in_season} onChange={() => setEditingProduct({ ...editingProduct, is_in_season: !editingProduct.is_in_season })} />
                       In season

@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { Lightbulb, Users } from "lucide-react";
 import { AdminPortal } from "@/components/admin-portal";
 import { CmsAssetUploadButton } from "@/components/cms-asset-upload-button";
+import { CmsLanguageTabs } from "@/components/cms-language-tabs";
 import { CmsSaveToast, type CmsSaveStatus } from "@/components/cms-save-toast";
 import { savePageContent } from "@/lib/actions";
 
@@ -26,7 +27,6 @@ type Leader = {
 type AboutLanguageContent = {
   heroTitle: string[];
   heroBody: string;
-  storyLabel: string;
   storyTitle: string;
   storyBody: string;
   missionTitle: string;
@@ -54,7 +54,6 @@ const defaultContent: AboutContent = {
   th: {
     heroTitle: ["รากฐานของคุณภาพ", "ความสดและความไว้วางใจ"],
     heroBody: "ข้อความแนะนำหน้าเกี่ยวกับเรา",
-    storyLabel: "Legacy of Precision",
     storyTitle: "เรื่องราวของบริษัท",
     storyBody: "อธิบายแนวทางของบริษัทและจุดเริ่มต้น",
     missionTitle: "พันธกิจของเรา",
@@ -82,7 +81,6 @@ const defaultContent: AboutContent = {
   en: {
     heroTitle: ["The Foundation of Quality", "Freshness and Trust"],
     heroBody: "About page introduction copy",
-    storyLabel: "Legacy of Precision",
     storyTitle: "Our Company Story",
     storyBody: "Describe the company background and approach",
     missionTitle: "Our Mission",
@@ -110,7 +108,6 @@ const defaultContent: AboutContent = {
   zh: {
     heroTitle: ["品质基石", "新鲜与信任"],
     heroBody: "关于我们页面说明",
-    storyLabel: "Legacy of Precision",
     storyTitle: "公司故事",
     storyBody: "说明公司的背景与方法",
     missionTitle: "我们的使命",
@@ -140,30 +137,6 @@ const defaultContent: AboutContent = {
     story: "/images/hero-about.jpg",
   },
 };
-
-function LanguageTabs({
-  activeLang,
-  onChange,
-}: {
-  activeLang: Locale;
-  onChange: (lang: Locale) => void;
-}) {
-  return (
-    <div className="flex bg-white p-2 rounded-[2rem] w-fit shadow-sm border border-slate-100 ring-4 ring-slate-50">
-      {(["th", "en", "zh"] as const).map((lang) => (
-        <button
-          key={lang}
-          onClick={() => onChange(lang)}
-          className={`px-8 py-3 rounded-[1.5rem] text-sm font-bold uppercase tracking-widest transition-all ${
-            activeLang === lang ? "bg-[#002548] text-white shadow-lg" : "text-slate-400 hover:text-slate-600 hover:bg-slate-50"
-          }`}
-        >
-          {lang === "th" ? "ไทย" : lang === "en" ? "English" : "中文"}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 export default function AboutManagement() {
   const [activeLang, setActiveLang] = useState<Locale>("th");
@@ -301,7 +274,7 @@ export default function AboutManagement() {
   const langContent = content[activeLang];
 
   return (
-    <div className="space-y-12 animate-in fade-in duration-700 font-kanit">
+    <div className="space-y-12 animate-in fade-in duration-700 font-kanit text-[16px]">
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-8">
         <div>
           <h2 className="text-4xl font-bold text-slate-800 tracking-tight text-[32px]">
@@ -331,7 +304,7 @@ export default function AboutManagement() {
         }}
       />
 
-      <LanguageTabs activeLang={activeLang} onChange={setActiveLang} />
+      <CmsLanguageTabs activeLang={activeLang} onChange={setActiveLang} />
 
       <div className="space-y-10">
         <section className="bg-white border border-slate-100 rounded-[2rem] md:rounded-[3rem] shadow-sm overflow-hidden">
@@ -345,13 +318,16 @@ export default function AboutManagement() {
               <textarea className="w-full px-5 py-4 bg-slate-50 rounded-2xl min-h-[140px]" value={langContent.heroBody} onChange={(e) => updateLang("heroBody", e.target.value)} placeholder="Hero body" />
               
             </div>
-            <CmsAssetUploadButton
-              src={content.images.hero}
-              alt="About hero preview"
-              aspectClassName="aspect-video"
-              onUploaded={(url) => updateImage("hero", url)}
-              pathPrefix="about"
-            />
+            <div className="space-y-2">
+              <CmsAssetUploadButton
+                src={content.images.hero}
+                alt="About hero preview"
+                aspectClassName="aspect-video"
+                onUploaded={(url) => updateImage("hero", url)}
+                pathPrefix="about"
+              />
+              <p className="text-center text-[11px] font-semibold text-[#002548]/70">ขนาดแนะนำ: 1920 x 1080 px</p>
+            </div>
           </div>
         </section>
 
@@ -361,18 +337,19 @@ export default function AboutManagement() {
           </div>
           <div className="p-6 md:p-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div className="space-y-5">
-              <input className="w-full px-5 py-4 bg-slate-50 rounded-2xl" value={langContent.storyLabel} onChange={(e) => updateLang("storyLabel", e.target.value)} placeholder="Story label" />
-              <input className="w-full px-5 py-4 bg-slate-50 rounded-2xl" value={langContent.storyTitle} onChange={(e) => updateLang("storyTitle", e.target.value)} placeholder="Story title" />
-              <textarea className="w-full px-5 py-4 bg-slate-50 rounded-2xl min-h-[180px]" value={langContent.storyBody} onChange={(e) => updateLang("storyBody", e.target.value)} placeholder="Story body" />
-              
+              <input className="w-full px-5 py-4 bg-slate-50 rounded-2xl text-lg font-bold" value={langContent.storyTitle} onChange={(e) => updateLang("storyTitle", e.target.value)} placeholder="Story title" />
+              <textarea className="w-full px-5 py-4 bg-slate-50 rounded-2xl min-h-[180px] leading-relaxed" value={langContent.storyBody} onChange={(e) => updateLang("storyBody", e.target.value)} placeholder="Story body" />
             </div>
-            <CmsAssetUploadButton
-              src={content.images.story}
-              alt="About story preview"
-              aspectClassName="aspect-[4/5]"
-              onUploaded={(url) => updateImage("story", url)}
-              pathPrefix="about"
-            />
+            <div className="space-y-2">
+              <CmsAssetUploadButton
+                src={content.images.story}
+                alt="About story preview"
+                aspectClassName="aspect-[4/5]"
+                onUploaded={(url) => updateImage("story", url)}
+                pathPrefix="about"
+              />
+              <p className="text-center text-[11px] font-semibold text-[#002548]/70">ขนาดแนะนำ: 1200 x 1500 px</p>
+            </div>
           </div>
         </section>
 
@@ -689,6 +666,7 @@ export default function AboutManagement() {
                           onUploaded={(url) => updateLeader(activeLeaderIndex, "image", url)}
                           pathPrefix="about"
                         />
+                        <p className="mt-2 text-center text-[11px] font-semibold text-[#002548]/70">ขนาดแนะนำ: 1200 x 1600 px</p>
                       </div>
                       <div className="flex items-start gap-4 md:gap-5 rounded-[2rem] md:rounded-[2.5rem] bg-[#002548]/5 p-6 md:p-8 border border-[#002548]/10">
                         <div className="flex h-10 w-10 md:h-12 md:w-12 shrink-0 items-center justify-center rounded-full bg-[#002548] text-white shadow-xl mt-1">
