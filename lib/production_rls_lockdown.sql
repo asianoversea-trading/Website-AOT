@@ -41,15 +41,16 @@ using (true);
 -- contact_inquiries and admin_config intentionally have no public policies.
 -- The server service role bypasses RLS for contact insert, admin_config read, and CMS writes.
 
-drop policy if exists "Public upload website assets" on storage.objects;
-drop policy if exists "Public delete website assets" on storage.objects;
-
 drop policy if exists "Public read website assets" on storage.objects;
 create policy "Public read website assets"
 on storage.objects
 for select
 to public
 using (bucket_id = 'website-assets');
+
+-- Storage upload/delete policies are intentionally not changed here because the
+-- current CMS media UI uploads directly from the browser. Move media management
+-- behind an authenticated server route before locking down storage writes.
 
 commit;
 
