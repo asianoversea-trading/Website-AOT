@@ -2,14 +2,16 @@
 -- Run in Supabase SQL Editor before production deploy.
 
 select
-  schemaname,
-  tablename,
-  rowsecurity as rls_enabled,
-  forcerowsecurity as rls_forced
-from pg_tables
-where schemaname = 'public'
-  and tablename in ('page_content', 'products', 'contact_inquiries', 'admin_config')
-order by tablename;
+  n.nspname as schemaname,
+  c.relname as tablename,
+  c.relrowsecurity as rls_enabled,
+  c.relforcerowsecurity as rls_forced
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public'
+  and c.relkind = 'r'
+  and c.relname in ('page_content', 'products', 'contact_inquiries', 'admin_config')
+order by c.relname;
 
 select
   table_schema,
