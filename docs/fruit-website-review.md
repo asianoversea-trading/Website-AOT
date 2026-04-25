@@ -208,3 +208,146 @@
 - SEO/AEO สำหรับหลายภาษา
 - cache invalidation ให้สอดคล้องกับ Next.js รุ่นใหม่
 - CMS/superadmin ให้แก้คอนเทนต์หลายภาษาได้เป็นระบบขึ้น
+
+## 11. อัปเดต production readiness และ security lockdown
+
+อัปเดตล่าสุด: 2026-04-25
+
+### Checkpoint และ commit ล่าสุด
+- สร้าง checkpoint หลัก:
+  - `274cd73 Prepare fruit website for production`
+  - `c288bbf Fix Supabase security audit query`
+  - `e05a409 Harden Supabase production access`
+  - `e667a33 Keep CMS storage uploads working during RLS lockdown`
+  - `29564e5 Grant Supabase service role for admin APIs`
+- สถานะ repo หลังงานล่าสุด: เหลือเฉพาะไฟล์รูปจากแชตที่ untracked (`image.png`, `image889.png`) ไม่เกี่ยวกับโค้ด
+
+### Admin session และ CMS security
+- เพิ่ม signed HTTP-only admin session cookie ใน `lib/admin-auth.ts`
+- เพิ่ม API ตรวจ session/logout ที่ `app/api/admin/session/route.ts`
+- `app/api/admin/verify-pin/route.ts` เปลี่ยนไปอ่าน `admin_config.pin_hash` ผ่าน server-side service role
+- เพิ่ม rate limit สำหรับ PIN verification: 5 ครั้งต่อ 1 นาทีต่อ client key
+- แก้ `app/superadmin/login/page.tsx` ไม่ให้ redirect จาก `localStorage` เก่าโดยไม่ตรวจ session cookie จริง
+- `lib/actions.ts` บังคับ `assertAdminSession()` ก่อนเขียน:
+  - `savePageContent`
+  - `saveProduct`
+  - `reorderProducts`
+  - `refreshCache`
+- ปรับ cache invalidation ใน Server Actions จาก `revalidateTag(tag)` เป็น `updateTag(tag)` ให้ตรง Next.js 16
+
+### Supabase production RLS
+- เพิ่ม `lib/production_rls_lockdown.sql`
+- ผลหลังรัน production lockdown:
+  - `page_content` เหลือ public policy เฉพาะ `SELECT`
+  - `products` เหลือ public policy เฉพาะ `SELECT`
+  - `admin_config` ไม่มี public policy แล้ว
+  - `contact_inquiries` ไม่มี public policy แล้ว
+- เพิ่ม grant ให้ `service_role` ใช้งาน table ที่ server-side API ต้องใช้:
+  - `page_content`
+  - `products`
+  - `contact_inquiries`
+  - `admin_config`
+- ตรวจ service role แล้วอ่าน `admin_config.pin_hash` ได้:
+  - `OK key=pin_hash hashLength=60 hashPrefix=$2b$***`
+- `lib/audit_supabase_security.sql` ถูกแก้ให้ใช้ `pg_class.relforcerowsecurity` แทน `pg_tables.forcerowsecurity`
+
+### Environment variables
+- ตั้ง `ADMIN_SESSION_SECRET` ใน `.env.local` แล้ว ความยาว 64 ตัวอักษร
+- ตรวจพบ `SUPABASE_SERVICE_ROLE_KEY` ใน `.env.local` แล้ว และ decode payload ยืนยัน:
+  - `role=service_role`
+  - `ref=catraqzmtnuirjmkljxo`
+- production server ต้องตั้ง env ครบ:
+  - `ADMIN_SESSION_SECRET`
+  - `SUPABASE_SERVICE_ROLE_KEY`
+  - `NEXT_PUBLIC_SUPABASE_URL`
+  - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+  - `NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET`
+
+### Contact form และ public write
+- `components/contact-form.tsx` เปลี่ยนจาก insert `contact_inquiries` ตรงจาก browser ไปยิง `/api/contact`
+- เพิ่ม `app/api/contact/route.ts`
+- `/api/contact` ใช้ `SUPABASE_SERVICE_ROLE_KEY` ฝั่ง server เพื่อ insert inquiry
+- เพิ่ม rate limit contact form: 3 ครั้งต่อ 1 นาทีต่อ client key
+- ตรวจ input ขั้นพื้นฐาน:
+  - name ต้องมี
+  - email ต้องมีและมี `@`
+  - message ต้องมี
+  - จำกัดความยาว field ก่อน insert
+
+### SEO เชิงธุรกิจ
+- เพิ่มหน้า product detail ที่ crawl ได้จริง:
+  - `app/products/[slug]/page.tsx`
+  - `app/[lang]/products/[slug]/page.tsx`
+- เพิ่มข้อมูล SEO รายสินค้าใน `lib/product-seo.ts`
+- เพิ่ม route รายสินค้าใน sitemap ครบ 3 ภาษาและ 6 product keys:
+  - `durian`
+  - `coconut`
+  - `mango`
+  - `mangosteen`
+  - `jackfruit`
+  - `pineapple`
+- หน้า product detail มี:
+  - Product schema
+  - FAQ schema
+  - Breadcrumb schema
+  - canonical/alternate metadata
+  - internal links ไป contact/logistics
+- `components/product-categories-client.tsx` เปลี่ยน card สินค้าให้ลิงก์ไปหน้า product detail แทน modal-only flow
+
+### Asset optimization และ Supabase Storage
+- เพิ่ม `lib/optimize_public_assets.mjs`
+- เพิ่มรายงาน `docs/optimized-asset-report.md`
+- สร้างไฟล์ WebP ใน `public/optimized-assets/images`
+- ผลลดขนาดสำคัญ:
+  - `team-logistics.jpg`: 3459.2 KB -> 159.6 KB
+  - `pc.png`: 2221.7 KB -> 201.4 KB
+  - `category-coconut-modal-new.png`: 1367.6 KB -> 72.3 KB
+  - `home-hero-durian-v2.jpg`: 700.1 KB -> 127.2 KB
+  - `marketing-world-map.png`: 842.2 KB -> 39.3 KB
+- `ffmpeg` ยังไม่มีในเครื่องนี้ จึงยังไม่ได้ re-encode `public/videos/logistics-hero-ship.mp4`
+- ก่อน rewrite database ได้ export snapshot:
+  - `backups/supabase/content-snapshot-2026-04-25T06-40-51-071Z.json`
+- รัน `lib/rewrite_database_asset_urls_to_storage.mjs` แล้ว:
+  - `updatedPageContentCount`: 5
+  - `updatedProductsCount`: 0
+- audit หลัง rewrite:
+  - `page_content` ไม่เหลือ local asset refs
+  - `products` ใช้ Storage URL ครบ 6/6
+
+### Production audit tooling
+- เพิ่ม npm scripts:
+  - `npm run audit:assets`
+  - `npm run audit:public`
+  - `npm run backup:content`
+  - `npm run optimize:assets`
+- เพิ่ม `lib/audit_public_seo_and_performance.mjs`
+- เพิ่ม `lib/export_supabase_content_snapshot.mjs`
+- เพิ่ม `docs/production-readiness-audit.md`
+- อัปเดต `docs/production-deploy-checklist.md` ให้รวม env และ audit commands ล่าสุด
+
+### Validation ล่าสุด
+- ผ่าน:
+  - `npm.cmd run lint`
+  - `node node_modules\\typescript\\bin\\tsc --noEmit`
+  - `npm.cmd run build`
+- local production audit บน `http://localhost:3100` ผ่าน `200 OK`:
+  - `/th`
+  - `/en`
+  - `/zh`
+  - `/th/about`
+  - `/en/products`
+  - `/zh/products`
+  - `/zh/logistics`
+  - `/th/contact`
+  - `/sitemap.xml`
+  - `/robots.txt`
+
+### งานที่ควรทำต่อ
+- Deploy commit ล่าสุดขึ้น production server
+- restart Next.js/PM2 process หลังตั้ง env
+- ถ้า browser ยังติด session เก่า ให้ล้าง:
+  - `localStorage.removeItem("aot_admin_session")`
+  - `localStorage.removeItem("aot_admin_session_expires_at")`
+- ทดสอบ `/superadmin/login` ด้วย PIN เดิมอีกครั้ง
+- ย้าย CMS media upload/delete ไปผ่าน server API ในรอบถัดไป แล้วจึง lockdown Supabase Storage write/delete policies
+- ติดตั้ง `ffmpeg` และ re-encode `public/videos/logistics-hero-ship.mp4`
