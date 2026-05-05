@@ -50,13 +50,15 @@ export const brandByLocale: Record<Locale, string> = {
 };
 
 export function withLang(href: string, locale: Locale) {
-  const cleanHref = href.split("?")[0];
-  if (cleanHref === "/") {
-    return `/${locale}`;
+  const [path, search] = href.split("?");
+  const query = search ? `?${search}` : "";
+
+  if (path === "/") {
+    return `/${locale}${query}`;
   }
 
-  const normalizedHref = cleanHref.startsWith("/") ? cleanHref : `/${cleanHref}`;
-  return `/${locale}${normalizedHref}`;
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  return `/${locale}${normalizedPath}${query}`;
 }
 
 export function stripLocaleFromPathname(pathname: string) {

@@ -27,7 +27,8 @@ export function getOrganizationSchema(baseUrl: string) {
     "description": "Premium Thai fruit exporter specializing in durian, coconut, and tropical fruits for the Chinese market.",
     "contactPoint": {
       "@type": "ContactPoint",
-      "telephone": "+66-2-xxx-xxxx",
+      "telephone": ["+66-85-289-2451", "+66-97-296-9959"],
+      "email": "contact@asianoversea-trading.com",
       "contactType": "customer service",
       "availableLanguage": ["Thai", "English", "Chinese"]
     },
@@ -49,7 +50,8 @@ export function getLocalBusinessSchema(baseUrl: string) {
     "image": `${baseUrl}/images/hero-home.jpg`,
     "@id": `${baseUrl}/#organization`,
     "url": baseUrl,
-    "telephone": "+66-2-xxx-xxxx",
+    "telephone": ["+66-85-289-2451", "+66-97-296-9959"],
+    "email": "contact@asianoversea-trading.com",
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "xxx",

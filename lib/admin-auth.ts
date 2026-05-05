@@ -1,7 +1,4 @@
-import "server-only";
-
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
 
 const ADMIN_SESSION_COOKIE = "aot_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 8;
@@ -35,6 +32,15 @@ function base64UrlDecode(value: string) {
 
 function signPayload(encodedPayload: string) {
   return createHmac("sha256", getSessionSecret()).update(encodedPayload).digest("base64url");
+}
+
+/**
+ * Lazy-load next/headers to prevent build errors when this file is indirectly
+ * reachable from a Client Component (via Server Actions).
+ */
+async function getCookieStore() {
+  const { cookies } = await import("next/headers");
+  return await cookies();
 }
 
 export function createAdminSessionToken(now = Date.now()) {
@@ -75,7 +81,7 @@ export function verifyAdminSessionToken(token?: string | null) {
 }
 
 export async function setAdminSessionCookie() {
-  const cookieStore = await cookies();
+  const cookieStore = await getCookieStore();
 
   cookieStore.set(ADMIN_SESSION_COOKIE, createAdminSessionToken(), {
     httpOnly: true,
@@ -87,12 +93,12 @@ export async function setAdminSessionCookie() {
 }
 
 export async function clearAdminSessionCookie() {
-  const cookieStore = await cookies();
+  const cookieStore = await getCookieStore();
   cookieStore.delete(ADMIN_SESSION_COOKIE);
 }
 
 export async function hasAdminSession() {
-  const cookieStore = await cookies();
+  const cookieStore = await getCookieStore();
   return verifyAdminSessionToken(cookieStore.get(ADMIN_SESSION_COOKIE)?.value);
 }
 

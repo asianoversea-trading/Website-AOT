@@ -273,7 +273,6 @@ export function ProductDetailModal({ isOpen, onClose, productId, locale }: Produ
             src={product.image}
             alt={product.title}
             fill
-            priority
             sizes="(max-width: 768px) 100vw, 50vw"
             className={`object-cover transition-transform duration-1000 ease-out ${isOpen ? "scale-100" : "scale-110"} ${product.is_in_season === false ? "grayscale-[0.4]" : ""}`}
           />
@@ -302,17 +301,17 @@ export function ProductDetailModal({ isOpen, onClose, productId, locale }: Produ
             </svg>
           </button>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="hidden">
             <span className={`inline-flex rounded-full px-4 py-1 text-[10px] font-bold uppercase tracking-widest ${product.is_in_season === false ? "bg-slate-100 text-slate-400" : "bg-[#95bb72]/10 text-[#6f9152]"}`}>
               {locale === "th" ? "รายละเอียดสินค้า" : locale === "zh" ? "产品详情" : "Product Details"}
             </span>
           </div>
 
-          <h2 className="mt-4 font-[family-name:var(--font-montserrat)] text-4xl font-bold tracking-[-0.02em] text-[var(--brand-primary)] sm:text-5xl">
+          <h2 className="font-[family-name:var(--font-montserrat)] text-4xl font-bold tracking-[-0.02em] text-[var(--brand-primary)] sm:text-5xl">
             {product.title}
           </h2>
 
-          <p className="mt-6 text-base leading-relaxed text-slate-600 lg:text-lg">
+          <p className="mt-6 text-balance text-base leading-relaxed text-slate-600 lg:text-lg">
             {product.description}
           </p>
 
@@ -321,7 +320,7 @@ export function ProductDetailModal({ isOpen, onClose, productId, locale }: Produ
               <h4 className="font-[family-name:var(--font-montserrat)] text-sm font-bold uppercase tracking-wider text-[var(--brand-primary)]">
                 {locale === "th" ? "การนำไปใช้งาน" : locale === "zh" ? "产品用途" : "How to use"}
               </h4>
-              <p className="mt-2 text-base text-slate-600">{product.usage}</p>
+              <p className="mt-2 text-balance text-base text-slate-600">{product.usage}</p>
             </div>
 
             <div>

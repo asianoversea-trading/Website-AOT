@@ -201,17 +201,17 @@ export function HighlightModal({ isOpen, onClose, highlightId, locale, details }
       />
 
       <div
-        className={`relative z-[10000] max-h-[90vh] flex w-full max-w-2xl flex-col overflow-hidden rounded-[2.5rem] border border-white/20 bg-[var(--brand-bg)] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.3)] ${
+        className={`relative z-[10000] max-h-[90vh] flex w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/20 bg-[var(--brand-bg)] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.3)] sm:rounded-[2.5rem] ${
           isOpen ? "animate-modal-content" : "animate-modal-content-out"
         }`}
       >
-        <div className="relative h-48 w-full shrink-0 overflow-hidden md:h-64">
+        <div className="relative h-40 w-full shrink-0 overflow-hidden sm:h-64">
           <Image src={data.image} alt={data.title} fill sizes="(max-width: 672px) 100vw, 672px" className="object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--brand-bg)] via-transparent to-transparent" />
 
           <button
             onClick={onClose}
-            className="absolute right-6 top-6 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-black/20 text-white backdrop-blur-md transition-colors hover:bg-black/40"
+            className="absolute right-4 top-4 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/20 text-white backdrop-blur-md transition-colors hover:bg-black/40 sm:right-6 sm:top-6 sm:h-10 sm:w-10"
           >
             <svg
               width="20"
@@ -219,7 +219,7 @@ export function HighlightModal({ isOpen, onClose, highlightId, locale, details }
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
@@ -229,36 +229,32 @@ export function HighlightModal({ isOpen, onClose, highlightId, locale, details }
           </button>
         </div>
 
-        <div className="overflow-y-auto p-8 pt-0 md:p-10 md:pt-0">
-          <div className="relative z-10 mb-6 -mt-8">
-            <div className="pt-8">
-              <span className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#6f9152]">
-                {locale === "th" ? "แนวทางการดำเนินงาน" : locale === "zh" ? "运营理念" : "Our Operational Approach"}
-              </span>
-              <h2 className="font-[family-name:var(--font-montserrat)] text-2xl font-bold tracking-[-0.02em] text-[var(--brand-primary)] md:text-3xl">
+        <div className="overflow-y-auto p-6 pt-0 sm:p-10 sm:pt-0">
+          <div className="relative z-10 mb-5 -mt-6 sm:mb-6 sm:-mt-8">
+            <div className="pt-6 sm:pt-8">
+              <h2 className="font-[family-name:var(--font-montserrat)] text-xl font-bold tracking-[-0.02em] text-[var(--brand-primary)] sm:text-3xl">
                 {data.title}
               </h2>
             </div>
           </div>
 
-          <p className="mb-8 border-l-4 border-[#95bb72] bg-slate-50/50 py-2 pl-4 text-base italic leading-relaxed text-slate-600">
+          <p className="mb-6 border-l-4 border-[#95bb72] bg-slate-50/50 py-2.5 pl-4 text-sm italic leading-relaxed text-slate-600 sm:mb-8 sm:text-base">
             {data.description}
           </p>
 
-          <div className="space-y-3">
+          <div className="space-y-3 sm:space-y-4">
             {data.points.map((point, idx) => (
               <div
                 key={idx}
-                className="group flex gap-4 rounded-2xl border border-slate-100 bg-white/50 p-4 shadow-sm transition-all hover:bg-white hover:shadow-md"
+                className="group flex gap-3 rounded-2xl border border-slate-100 bg-white/50 p-3.5 shadow-sm transition-all hover:bg-white hover:shadow-md sm:gap-4 sm:p-4"
               >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[10px] font-bold text-slate-500 transition-colors duration-300 group-hover:bg-[#95bb72] group-hover:text-white">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[9px] font-bold text-slate-500 transition-colors duration-300 group-hover:bg-[#95bb72] group-hover:text-white sm:h-6 sm:w-6 sm:text-[10px]">
                   {idx + 1}
                 </span>
-                <p className="text-sm leading-normal text-slate-700 md:text-base">{point}</p>
+                <p className="text-sm leading-relaxed text-slate-700 sm:text-base">{point}</p>
               </div>
             ))}
           </div>
-
         </div>
       </div>
     </div>

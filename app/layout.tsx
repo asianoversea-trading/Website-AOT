@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Prompt, Montserrat, Open_Sans } from "next/font/google";
 import { JsonLd, getOrganizationSchema, getLocalBusinessSchema } from "@/components/json-ld";
 import { ScrollReveal } from "@/components/scroll-reveal";
+import { BackToTop } from "@/components/back-to-top";
+import { Analytics } from "@vercel/analytics/react";
 
 import "./globals.css";
 
@@ -23,7 +25,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#002548",
+  themeColor: "#002D52",
 };
 
 const montserrat = Montserrat({
@@ -100,6 +102,16 @@ export async function generateMetadata(): Promise<Metadata> {
         "x-default": `${baseUrl}/th`,
       },
     },
+    icons: {
+      icon: [
+        { url: '/favicon.ico' },
+        { url: '/icon-16.png', sizes: '16x16', type: 'image/png' },
+        { url: '/icon-32.png', sizes: '32x32', type: 'image/png' },
+      ],
+      apple: [
+        { url: '/icon.png' },
+      ],
+    },
     openGraph: {
       type: "website",
       siteName: "Asian Overseas Trading",
@@ -169,6 +181,8 @@ export default async function RootLayout({
       <body className="min-h-full flex flex-col antialiased" suppressHydrationWarning>
         <ScrollReveal />
         {children}
+        <BackToTop />
+        <Analytics />
       </body>
     </html>
   );

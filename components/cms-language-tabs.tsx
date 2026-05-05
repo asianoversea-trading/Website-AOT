@@ -18,16 +18,16 @@ export function CmsLanguageTabs({
   onChange,
 }: CmsLanguageTabsProps) {
   return (
-    <div className="flex w-fit rounded-[2rem] border border-[#b7c8dd] bg-white p-2 shadow-sm ring-4 ring-slate-50">
+    <div className="flex w-fit rounded-[4px] border border-slate-300 bg-white p-1 shadow-sm">
       {(["th", "en", "zh"] as const).map((lang) => (
         <button
           key={lang}
           type="button"
           onClick={() => onChange(lang)}
-          className={`min-w-[5.5rem] rounded-[1.5rem] px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.22em] transition-all sm:min-w-[6.5rem] sm:px-8 sm:py-3 sm:text-sm ${
+          className={`min-w-[4rem] rounded-[2px] px-4 py-2 text-[11px] font-bold uppercase tracking-[0.2em] transition-all duration-330 ${
             activeLang === lang
-              ? "bg-[#002548] text-white shadow-lg"
-              : "text-[#2c4c70] hover:bg-slate-50 hover:text-[#002548]"
+              ? "bg-[#002D52] text-white shadow-[0_2px_6px_rgba(0,45,82,0.18)]"
+              : "text-slate-500 hover:bg-slate-100 hover:text-[#002D52]"
           }`}
         >
           {localeLabels[lang]}

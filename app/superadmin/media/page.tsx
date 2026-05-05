@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { supabase } from "@/lib/supabase";
-import { CMS_ASSET_BUCKET, formatStorageError } from "@/lib/storage";
 import { CheckCircle2, AlertTriangle, Loader2, CloudUpload, ImageIcon, Link2, Trash2, Diamond } from "lucide-react";
 
 interface MediaFile {
@@ -27,24 +26,20 @@ export default function MediaLibraryPage() {
   const fetchFiles = useCallback(async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase.storage.from(CMS_ASSET_BUCKET).list('', {
+      const { data, error } = await supabase.storage.from('website-assets').list('', {
         limit: 100,
         offset: 0,
         sortBy: { column: 'updated_at', order: 'desc' },
       });
 
       if (error) {
-        console.error("[Media Library] Error fetching files", {
-          bucket: CMS_ASSET_BUCKET,
-          error,
-        });
-        showNotification('error', formatStorageError(error));
+        console.error("Error fetching files:", error);
         return;
       }
 
       if (data) {
         const filesWithUrls = data.map((file) => {
-          const { data: { publicUrl } } = supabase.storage.from(CMS_ASSET_BUCKET).getPublicUrl(file.name);
+          const { data: { publicUrl } } = supabase.storage.from('website-assets').getPublicUrl(file.name);
           return {
             ...file,
             url: publicUrl,
@@ -53,11 +48,7 @@ export default function MediaLibraryPage() {
         setFiles(filesWithUrls);
       }
     } catch (err) {
-      console.error("[Media Library] Unexpected error while listing files", {
-        bucket: CMS_ASSET_BUCKET,
-        error: err,
-      });
-      showNotification('error', formatStorageError(err));
+      console.error("Unexpected error:", err);
     } finally {
       setLoading(false);
     }
@@ -90,7 +81,7 @@ export default function MediaLibraryPage() {
       const filePath = `${fileName}`;
 
       const { error: uploadError } = await supabase.storage
-        .from(CMS_ASSET_BUCKET)
+        .from('website-assets')
         .upload(filePath, file);
 
       if (uploadError) throw uploadError;
@@ -98,11 +89,7 @@ export default function MediaLibraryPage() {
       showNotification('success', 'อัปโหลดรูปภาพสำเร็จ');
       fetchFiles();
     } catch (error: unknown) {
-      console.error("[Media Library] Error uploading file", {
-        bucket: CMS_ASSET_BUCKET,
-        error,
-      });
-      const msg = formatStorageError(error);
+      const msg = error instanceof Error ? error.message : "Unknown error";
       showNotification('error', `เกิดข้อผิดพลาด: ${msg}`);
     } finally {
       setUploading(false);
@@ -129,16 +116,12 @@ export default function MediaLibraryPage() {
     if (!confirm('คุณแน่ใจหรือไม่ว่าต้องการลบรูปภาพนี้?')) return;
 
     try {
-      const { error } = await supabase.storage.from(CMS_ASSET_BUCKET).remove([name]);
+      const { error } = await supabase.storage.from('website-assets').remove([name]);
       if (error) throw error;
       showNotification('success', 'ลบรูปภาพเรียบร้อยแล้ว');
       fetchFiles();
     } catch (error: unknown) {
-      console.error("[Media Library] Error deleting file", {
-        bucket: CMS_ASSET_BUCKET,
-        error,
-      });
-      const msg = formatStorageError(error);
+      const msg = error instanceof Error ? error.message : "Unknown error";
       showNotification('error', `ลบไม่สำเร็จ: ${msg}`);
     }
   };
@@ -178,7 +161,7 @@ export default function MediaLibraryPage() {
         {/* Upload Zone */}
         <div className="xl:col-span-1 space-y-6 lg:sticky lg:top-32 order-2 xl:order-1">
           <div 
-            className={`relative rounded-[2rem] md:rounded-[2.5rem] border-2 border-dashed p-8 md:p-10 transition-all duration-500 flex flex-col items-center text-center group ${
+            className={`relative flex flex-col items-center rounded-lg border-2 border-dashed p-8 text-center transition-all duration-500 md:p-10 group ${
               dragActive ? "border-[#D4AF37] bg-[#D4AF37]/5 scale-105 shadow-2xl shadow-[#D4AF37]/10" : "border-slate-200 bg-white hover:border-slate-300"
             }`}
             onDragEnter={handleDrag}
@@ -205,7 +188,7 @@ export default function MediaLibraryPage() {
             </label>
           </div>
 
-          <div className="bg-white rounded-[2rem] border border-slate-100 p-6 md:p-8 shadow-sm">
+          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm md:p-8">
             <h4 className="text-[10px] md:text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-4">คำแนะนำการใช้งาน</h4>
             <ul className="space-y-3 md:space-y-4">
               {[
@@ -227,11 +210,11 @@ export default function MediaLibraryPage() {
           {loading ? (
             <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8">
               {[1, 2, 3, 4, 5, 6].map((n) => (
-                <div key={n} className="aspect-square bg-white rounded-[1.5rem] md:rounded-[2rem] animate-pulse border border-slate-100"></div>
+                <div key={n} className="aspect-square animate-pulse rounded-lg border border-slate-200 bg-white"></div>
               ))}
             </div>
           ) : files.length === 0 ? (
-            <div className="bg-white rounded-[2rem] md:rounded-[3rem] border border-slate-100 p-12 md:p-20 flex flex-col items-center text-center">
+            <div className="flex flex-col items-center rounded-lg border border-slate-200 bg-white p-12 text-center md:p-20">
               <div className="mb-4 md:mb-6 grayscale opacity-20"><ImageIcon className="w-16 h-16 md:w-24 md:h-24" /></div>
               <h3 className="text-base md:text-xl font-bold text-slate-400 tracking-tight uppercase tracking-[0.1em]">ไม่มีไฟล์ในคลังสื่อ</h3>
               <p className="text-[11px] md:text-sm text-slate-300 mt-2 font-medium">เริ่มต้นอัปโหลดรูปภาพเพื่อใช้งานในเว็บไซต์ของคุณ</p>
@@ -239,12 +222,13 @@ export default function MediaLibraryPage() {
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8">
               {files.map((file) => (
-                <div key={file.id} className="group bg-white rounded-[1.5rem] md:rounded-[2.5rem] border border-slate-100 overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500">
+                <div key={file.id} className="group overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition-all duration-500 hover:shadow-2xl">
                   <div className="relative aspect-square bg-slate-50 overflow-hidden">
                     <Image
                       src={file.url}
                       alt={file.name}
                       fill
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
                       className="object-cover transition-transform duration-700 group-hover:scale-110"
                     />
                     <div className="absolute inset-0 bg-[#002548]/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center gap-2 md:gap-4 text-[16px]">

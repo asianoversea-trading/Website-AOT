@@ -3,15 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Maitree } from "next/font/google";
 import { usePathname, useRouter } from "next/navigation";
-
-const kanit = Maitree({
-  weight: ["300", "400", "500", "600", "700"],
-  subsets: ["thai", "latin"],
-  variable: "--font-kanit",
-  display: "swap",
-});
 
 const translations = {
   th: {
@@ -42,6 +34,7 @@ const translations = {
     products: "Products",
     logistics: "Logistics",
     contact: "Contact Us",
+    legal: "Legal",
     company: "Asian Overseas Trading",
     management: "Admin Management",
     status: "System Online",
@@ -157,6 +150,7 @@ export function SuperAdminLayoutClient({
     { key: 'products', name: t.products, href: "/superadmin/products" },
     { key: 'logistics', name: t.logistics, href: "/superadmin/logistics" },
     { key: 'contact', name: t.contact, href: "/superadmin/contact" },
+    { key: 'legal', name: lang === "th" ? "กฎหมาย" : lang === "zh" ? "法律" : "Legal", href: "/superadmin/legal" },
   ];
 
   const getCurrentPageTitle = () => {
@@ -169,16 +163,16 @@ export function SuperAdminLayoutClient({
 
   // Login Page special case
   if (pathname === "/superadmin/login") {
-    return <div className={`${kanit.variable} ${kanit.className} font-kanit admin-theme`}>{children}</div>;
+    return <div className="font-kanit admin-theme">{children}</div>;
   }
 
   // Not authorized and not on login page
   if (!authorized) {
     return (
-      <div className={`${kanit.variable} ${kanit.className} font-kanit admin-theme min-h-screen bg-[#F8FAFC] flex items-center justify-center`}>
+      <div className="font-kanit admin-theme min-h-screen bg-[#F8FAFC] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-[#002548]/10 border-t-[#D4AF37] rounded-full animate-spin"></div>
-          <p className="text-sm font-bold text-[#002548] uppercase tracking-[0.2em]">Checking Security...</p>
+          <div className="w-12 h-12 border-4 border-[#002D52]/10 border-t-[#D4AF37] rounded-full animate-spin"></div>
+          <p className="text-sm font-bold text-[#002D52] uppercase tracking-[0.2em]">Checking Security...</p>
         </div>
       </div>
     );
@@ -186,101 +180,103 @@ export function SuperAdminLayoutClient({
 
   // Authorized Admin View
   return (
-    <div className={`${kanit.variable} ${kanit.className} font-kanit admin-theme min-h-screen bg-[#F8FAFC] flex antialiased text-slate-800 text-[16px]`}>
+    <div className="font-kanit admin-theme min-h-screen bg-[#F3F6FB] flex antialiased text-slate-800 text-[16px]">
       
       {/* Sidebar Overlay (Mobile) */}
       {isSidebarOpen && (
         <div 
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 lg:hidden"
+          className="fixed inset-0 bg-black/40 z-40 lg:hidden transition-opacity duration-330"
           onClick={() => setIsSidebarOpen(false)}
         />
       )}
 
       {/* Sidebar */}
-      <aside className={`fixed inset-y-0 left-0 w-64 bg-[#002548] flex-shrink-0 flex flex-col z-50 shadow-2xl transition-all duration-500 lg:relative lg:translate-x-0 ${
+      <aside className={`fixed inset-y-0 left-0 w-72 bg-[#002D52]/95 backdrop-blur-xl flex-shrink-0 flex flex-col z-50 transition-all duration-[330ms] cubic-bezier(0.4, 0, 0.2, 1) lg:relative lg:translate-x-0 ${
         isSidebarOpen ? "translate-x-0" : "-translate-x-full"
       }`}>
-        <div className="p-6 border-b border-white/5 relative z-10">
-          <div className="flex items-center gap-3.5 p-2 rounded-2xl hover:bg-white/[0.03] transition-all">
-            <div className="relative flex-shrink-0">
-              <div className="w-10 h-10 rounded-full flex items-center justify-center bg-slate-100 overflow-hidden border border-white/10 relative">
-                <Image src="/images/admin-avatar.jpg" alt="Admin" fill sizes="40px" className="object-cover" unoptimized />
-              </div>
+        <div className="p-10 border-b border-white/5 relative z-10">
+          <div className="flex items-center gap-5">
+            <div className="relative h-11 w-11 overflow-hidden rounded-full border border-white/20 shrink-0 shadow-xl">
+              <Image 
+                src="/images/admin-avatar.jpg" 
+                alt="Admin" 
+                fill 
+                sizes="44px"
+                className="object-cover" 
+                unoptimized 
+              />
             </div>
-            <div className="min-w-0">
-              <h1 className="text-sm font-black text-white tracking-wider leading-none uppercase">{t.brand}</h1>
-              <p className="text-[9px] text-[#D4AF37]/60 font-bold uppercase tracking-[0.3em] mt-1.5">Admin Center</p>
+            <div className="flex flex-col gap-1.5">
+              <h1 className="text-[15px] font-semibold text-white tracking-[0.1em] leading-none uppercase">{t.brand}</h1>
+              <p className="text-[10px] text-white/40 font-medium uppercase tracking-[0.25em]">{t.management}</p>
             </div>
           </div>
-          <button className="absolute top-7 right-4 lg:hidden text-white/50" onClick={() => setIsSidebarOpen(false)}>
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" /></svg>
+          <button className="absolute top-10 right-4 lg:hidden text-white/50" onClick={() => setIsSidebarOpen(false)}>
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" strokeWidth="1.5" /></svg>
           </button>
         </div>
 
-        <nav className="flex-1 px-6 py-8 space-y-1.5 overflow-y-auto">
-          {menuItems.map((item) => {
-            const isActive = pathname === item.href;
-            return (
-              <Link key={item.href} href={item.href} className={`flex items-center px-5 py-3.5 rounded-2xl transition-all relative ${
-                isActive ? "bg-white/12 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]" : "text-slate-200 hover:text-white hover:bg-white/8"
-              }`}>
-                <span className="text-[14px] font-medium tracking-wide">{item.name}</span>
-                {isActive && <div className="absolute left-0 w-1.5 h-6 bg-[#D4AF37] rounded-r-full shadow-[0_0_15px_#D4AF37]"></div>}
-              </Link>
-            );
-          })}
+        <nav className="flex-1 px-5 py-10 space-y-2 overflow-y-auto admin-sidebar-scroll">
+          <div className="space-y-2">
+            {menuItems.map((item) => {
+              const isActive = pathname === item.href;
+              return (
+                <Link key={item.href} href={item.href} className={`flex items-center px-8 py-4 transition-all duration-300 ease-in-out relative rounded-xl ${
+                  isActive ? "bg-white/10 text-white shadow-lg" : "text-white/60 hover:text-white hover:bg-white/5"
+                }`}>
+                  <span className="text-[17px] font-medium tracking-wide">{item.name}</span>
+                  {isActive && <div className="absolute left-0 w-1.5 h-6 bg-[#D4AF37] rounded-r-full shadow-[0_0_15px_rgba(212,175,55,0.5)]"></div>}
+                </Link>
+              );
+            })}
+          </div>
         </nav>
 
         <div className="p-8 border-t border-white/5">
-          <button onClick={handleLogout} className="w-full py-4 rounded-2xl bg-white/[0.03] border border-white/5 text-slate-400 hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/20 transition-all font-bold text-[10px] uppercase tracking-[0.25em]">
+          <button onClick={handleLogout} className="w-full py-4 rounded-xl border border-white/10 text-white/40 hover:text-white hover:bg-red-500/10 hover:border-red-500/20 transition-all duration-300 ease-in-out font-semibold text-[12px] uppercase tracking-[0.25em]">
             {t.logout}
           </button>
         </div>
       </aside>
 
-      <main className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
-        <header className="h-20 bg-white/80 backdrop-blur-xl border-b border-slate-100 flex items-center justify-between px-6 md:px-10 flex-shrink-0 z-20">
-          <div className="flex items-center gap-4">
-            <button className="lg:hidden w-10 h-10 flex items-center justify-center bg-slate-50 rounded-xl" onClick={() => setIsSidebarOpen(true)}>
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+      <main className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden bg-[#F3F6FB] text-[16px]">
+        <header className="h-20 bg-white/80 backdrop-blur-md border-b border-slate-200/60 flex items-center justify-between px-8 md:px-12 flex-shrink-0 z-20 transition-all duration-300 ease-in-out sticky top-0">
+          <div className="flex items-center gap-8">
+            <button className="lg:hidden p-2.5 -ml-2 text-[#002D52] bg-slate-100 rounded-xl" onClick={() => setIsSidebarOpen(true)}>
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4 6h16M4 12h16M4 18h16" /></svg>
             </button>
-            <div className="hidden sm:flex items-center rounded-2xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm">
-              <div className="flex flex-col leading-none">
-                <span className="text-[9px] font-semibold uppercase tracking-[0.22em] text-slate-400">{t.company}</span>
-                <span className="mt-1 text-[13px] font-semibold tracking-[0.01em] text-[#002548]">{getCurrentPageTitle()}</span>
-              </div>
+            <div className="flex items-center gap-4">
+              <span className="hidden sm:inline text-[13px] font-semibold uppercase tracking-[0.2em] text-slate-400">{t.company}</span>
+              <span className="hidden sm:inline text-slate-300">/</span>
+              <span className="text-[17px] font-bold text-[#002D52] tracking-tight">{getCurrentPageTitle()}</span>
             </div>
           </div>
 
           <div className="flex items-center gap-8">
             <div ref={langRef} className="relative">
-              <button onClick={() => setIsLangOpen(!isLangOpen)} className="flex items-center gap-2 group">
-                <div className="relative h-7 w-7 overflow-hidden rounded-full ring-2 ring-slate-100 shadow-sm transition-all group-hover:ring-[#D4AF37]/30">
-                  <Image src={currentLang.flag} alt={currentLang.label} fill sizes="28px" className="object-cover" />
+              <button onClick={() => setIsLangOpen(!isLangOpen)} className="flex items-center gap-3 group transition-all duration-300 ease-in-out py-2.5 px-4 bg-slate-50 hover:bg-slate-100 rounded-xl border border-slate-100">
+                <div className="relative h-6 w-6 overflow-hidden rounded-full border border-slate-200 shadow-sm">
+                  <Image src={currentLang.flag} alt={currentLang.label} fill sizes="24px" className="object-cover" />
                 </div>
-                <span
-                  aria-hidden="true"
-                  className={`text-slate-400 transition-transform duration-300 ${isLangOpen ? "rotate-180" : ""}`}
-                >
-                  <svg
+                <span className="text-[12px] font-bold uppercase tracking-[0.15em] text-[#002D52]">{currentLang.label}</span>
+                <svg
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="3"
-                    className="h-3 w-3"
+                    strokeWidth="2.5"
+                    className={`h-3.5 w-3.5 text-slate-400 transition-transform duration-300 ${isLangOpen ? "rotate-180" : ""}`}
                   >
                     <path d="m6 9 6 6 6-6" />
                   </svg>
-                </span>
               </button>
-              <div className={`absolute right-0 top-full mt-3 min-w-[110px] rounded-2xl bg-white p-1.5 shadow-2xl border border-slate-100 transition-all ${
-                isLangOpen ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"
+              <div className={`absolute right-0 top-full mt-2 min-w-[150px] bg-white p-2 rounded-2xl border border-slate-100 shadow-[0_20px_50px_rgba(0,0,0,0.1)] transition-all duration-300 ease-in-out ${
+                isLangOpen ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-2 scale-95 pointer-events-none"
               }`}>
                 {languages.map((l) => (
-                  <button key={l.code} onClick={() => { setLang(l.code); localStorage.setItem("admin_lang", l.code); setIsLangOpen(false); window.dispatchEvent(new Event("admin_lang_changed")); }} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 transition-all ${lang === l.code ? "bg-slate-50 text-[#002548]" : "text-slate-500 hover:bg-slate-50 hover:text-[#002548]"}`}>
-                    <div className="relative h-5 w-5 shrink-0 overflow-hidden rounded-full shadow-inner"><Image src={l.flag} alt={l.label} fill sizes="20px" className="object-cover" /></div>
-                    <span className="text-[10px] font-bold tracking-widest">{l.label}</span>
+                  <button key={l.code} onClick={() => { setLang(l.code); localStorage.setItem("admin_lang", l.code); setIsLangOpen(false); window.dispatchEvent(new Event("admin_lang_changed")); }} className={`flex w-full items-center gap-4 px-5 py-3.5 transition-all duration-200 rounded-xl ${lang === l.code ? "bg-[#F3F6FB] text-[#002D52]" : "text-slate-500 hover:bg-slate-50 hover:text-[#002D52]"}`}>
+                    <div className="relative h-5 w-5 shrink-0 overflow-hidden rounded-full border border-slate-200 shadow-inner"><Image src={l.flag} alt={l.label} fill sizes="20px" className="object-cover" /></div>
+                    <span className="text-[12px] font-bold tracking-widest">{l.label}</span>
                   </button>
                 ))}
               </div>
@@ -288,8 +284,8 @@ export function SuperAdminLayoutClient({
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 lg:p-12 bg-[#F8FAFC]">
-          <div className="max-w-7xl mx-auto">{children}</div>
+        <div className="flex-1 overflow-y-auto p-10 md:p-14 lg:p-16 bg-[#F3F6FB] custom-scrollbar">
+          <div className="w-full animate-in fade-in slide-in-from-bottom-3 duration-700 ease-out">{children}</div>
         </div>
       </main>
     </div>

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { CmsAssetUploadButton } from "@/components/cms-asset-upload-button";
 import { CmsLanguageTabs } from "@/components/cms-language-tabs";
+import { CmsSaveButton } from "@/components/cms-save-button";
 import { CmsSaveToast, type CmsSaveStatus } from "@/components/cms-save-toast";
 import { savePageContent } from "@/lib/actions";
 
@@ -169,11 +170,33 @@ const defaultContent: ContactContent = {
   },
 };
 
+function LanguageTabs({ activeLang, onChange }: { activeLang: Locale; onChange: (lang: Locale) => void }) {
+  return (
+    <>
+      <CmsLanguageTabs activeLang={activeLang} onChange={onChange} />
+      <div className="hidden">
+      {(["th", "en", "zh"] as const).map((lang) => (
+        <button
+          key={lang}
+          onClick={() => onChange(lang)}
+          className={`px-8 py-3 rounded-[1.5rem] text-sm font-bold uppercase tracking-widest transition-all ${
+            activeLang === lang ? "bg-[#002548] text-white shadow-lg" : "text-slate-400 hover:text-slate-600 hover:bg-slate-50"
+          }`}
+        >
+          {lang}
+        </button>
+      ))}
+      </div>
+    </>
+  );
+}
+
 export default function ContactAdmin() {
   const [activeLang, setActiveLang] = useState<Locale>("th");
   const [content, setContent] = useState<ContactContent>(defaultContent);
   const [isLoading, setIsLoading] = useState(true);
   const [saveStatus, setSaveStatus] = useState<CmsSaveStatus>("idle");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [adminLang, setAdminLang] = useState<string>("th");
 
   useEffect(() => {
@@ -270,12 +293,20 @@ export default function ContactAdmin() {
 
   const handleSave = async () => {
     setSaveStatus("saving");
-    const result = await savePageContent("contact", content);
+    setErrorMessage(null);
+    try {
+      const result = await savePageContent("contact", content);
 
-    if (result.success) {
-      setSaveStatus("success");
-    } else {
+      if (result.success) {
+        setSaveStatus("success");
+      } else {
+        setSaveStatus("error");
+        setErrorMessage(result.error || "Failed to save changes");
+      }
+    } catch (e) {
+      console.error("Save failure:", e);
       setSaveStatus("error");
+      setErrorMessage(e instanceof Error ? e.message : "A critical error occurred");
     }
   };
 
@@ -299,11 +330,11 @@ export default function ContactAdmin() {
           <h2 className="text-4xl font-bold text-slate-800 tracking-tight text-[32px]">จัดการ <span className="text-[#002548]">ติดต่อเรา</span></h2>
           <p className="text-slate-400 font-medium mt-3 text-lg">ผูกทุก section ของหน้า Contact เข้ากับ CMS</p>
         </div>
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+          <LanguageTabs activeLang={activeLang} onChange={setActiveLang} />
+          <CmsSaveButton onClick={handleSave} saving={saveStatus === "saving"} label="Save" title="Save" />
+        </div>
       </section>
-
-      <button onClick={handleSave} className="fixed bottom-4 right-4 md:bottom-6 md:right-6 w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center shadow-2xl z-50 transition-all hover:-translate-y-2 active:scale-90 bg-[#002548] text-white hover:bg-slate-800" title="Save">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-      </button>
 
       <CmsSaveToast
         status={saveStatus}
@@ -311,14 +342,17 @@ export default function ContactAdmin() {
         messages={{
           saving: { th: "กำลังบันทึกข้อมูลหน้าติดต่อเรา...", en: "Saving Contact page changes...", zh: "正在保存联系我们内容..." }[adminLang as "th" | "en" | "zh"] || "Saving...",
           success: { th: "บันทึกข้อมูลหน้าติดต่อเราเรียบร้อยแล้ว", en: "Contact page saved successfully.", zh: "联系我们内容保存成功。" }[adminLang as "th" | "en" | "zh"] || "Saved.",
-          error: { th: "ไม่สามารถบันทึกข้อมูลหน้าติดต่อเราได้", en: "Unable to save the Contact page.", zh: "无法保存联系我们内容。" }[adminLang as "th" | "en" | "zh"] || "Error.",
+          error: { th: "ไม่สามารถบันทึกข้อมูลหน้าติดต่อเราได้", en: "Unable to save the Contact page.", zh: "无法保存联系เรา内容。" }[adminLang as "th" | "en" | "zh"] || "Error.",
         }}
+        detailedError={errorMessage}
       />
 
-      <CmsLanguageTabs activeLang={activeLang} onChange={setActiveLang} />
+      <div className="hidden">
+        <LanguageTabs activeLang={activeLang} onChange={setActiveLang} />
+      </div>
 
       <div className="space-y-10">
-        <section className="bg-white border border-slate-100 rounded-[3rem] shadow-sm overflow-hidden">
+        <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
           <div className="p-8 border-b border-slate-50 bg-slate-50/30"><h3 className="text-xl font-bold text-slate-800">1. Hero / Intro</h3></div>
           <div className="p-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div className="space-y-4">
@@ -333,20 +367,17 @@ export default function ContactAdmin() {
               <textarea className="w-full px-5 py-4 bg-slate-50 rounded-2xl min-h-[120px]" value={langContent.introBody} onChange={(e) => updateLang("introBody", e.target.value)} placeholder="Intro body" />
               
             </div>
-            <div className="space-y-2">
-              <CmsAssetUploadButton
-                src={content.images.hero}
-                alt="Contact hero preview"
-                aspectClassName="aspect-video"
-                onUploaded={(url) => updateImage("hero", url)}
-                pathPrefix="contact"
-              />
-              <p className="text-center text-[11px] font-semibold text-[#002548]/70">ขนาดแนะนำ: 1920 x 1080 px</p>
-            </div>
+            <CmsAssetUploadButton
+              src={content.images.hero}
+              alt="Contact hero preview"
+              aspectClassName="aspect-video"
+              onUploaded={(url) => updateImage("hero", url)}
+              pathPrefix="contact"
+            />
           </div>
         </section>
 
-        <section className="bg-white border border-slate-100 rounded-[3rem] shadow-sm overflow-hidden">
+        <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
           <div className="p-8 border-b border-slate-50 bg-slate-50/30"><h3 className="text-xl font-bold text-slate-800">2. Office / Contact</h3></div>
           <div className="p-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div className="space-y-4">
@@ -360,20 +391,17 @@ export default function ContactAdmin() {
               ))}
               
             </div>
-            <div className="space-y-2">
-              <CmsAssetUploadButton
-                src={content.images.office}
-                alt="Office preview"
-                aspectClassName="aspect-[4/3]"
-                onUploaded={(url) => updateImage("office", url)}
-                pathPrefix="contact"
-              />
-              <p className="text-center text-[11px] font-semibold text-[#002548]/70">ขนาดแนะนำ: 1200 x 900 px</p>
-            </div>
+            <CmsAssetUploadButton
+              src={content.images.office}
+              alt="Office preview"
+              aspectClassName="aspect-[4/3]"
+              onUploaded={(url) => updateImage("office", url)}
+              pathPrefix="contact"
+            />
           </div>
         </section>
 
-        <section className="bg-white border border-slate-100 rounded-[3rem] shadow-sm overflow-hidden">
+        <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
           <div className="p-8 border-b border-slate-50 bg-slate-50/30"><h3 className="text-xl font-bold text-slate-800">3. Form / Support</h3></div>
           <div className="p-8 space-y-5">
             <input className="w-full px-5 py-4 bg-slate-50 rounded-2xl" value={langContent.formTitle} onChange={(e) => updateLang("formTitle", e.target.value)} placeholder="Form title" />
@@ -410,4 +438,3 @@ export default function ContactAdmin() {
     </div>
   );
 }
-

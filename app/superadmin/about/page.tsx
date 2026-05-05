@@ -7,6 +7,7 @@ import { Lightbulb, Users } from "lucide-react";
 import { AdminPortal } from "@/components/admin-portal";
 import { CmsAssetUploadButton } from "@/components/cms-asset-upload-button";
 import { CmsLanguageTabs } from "@/components/cms-language-tabs";
+import { CmsSaveButton } from "@/components/cms-save-button";
 import { CmsSaveToast, type CmsSaveStatus } from "@/components/cms-save-toast";
 import { savePageContent } from "@/lib/actions";
 
@@ -27,6 +28,7 @@ type Leader = {
 type AboutLanguageContent = {
   heroTitle: string[];
   heroBody: string;
+  storyLabel: string;
   storyTitle: string;
   storyBody: string;
   missionTitle: string;
@@ -54,6 +56,7 @@ const defaultContent: AboutContent = {
   th: {
     heroTitle: ["รากฐานของคุณภาพ", "ความสดและความไว้วางใจ"],
     heroBody: "ข้อความแนะนำหน้าเกี่ยวกับเรา",
+    storyLabel: "Legacy of Precision",
     storyTitle: "เรื่องราวของบริษัท",
     storyBody: "อธิบายแนวทางของบริษัทและจุดเริ่มต้น",
     missionTitle: "พันธกิจของเรา",
@@ -81,6 +84,7 @@ const defaultContent: AboutContent = {
   en: {
     heroTitle: ["The Foundation of Quality", "Freshness and Trust"],
     heroBody: "About page introduction copy",
+    storyLabel: "Legacy of Precision",
     storyTitle: "Our Company Story",
     storyBody: "Describe the company background and approach",
     missionTitle: "Our Mission",
@@ -108,6 +112,7 @@ const defaultContent: AboutContent = {
   zh: {
     heroTitle: ["品质基石", "新鲜与信任"],
     heroBody: "关于我们页面说明",
+    storyLabel: "Legacy of Precision",
     storyTitle: "公司故事",
     storyBody: "说明公司的背景与方法",
     missionTitle: "我们的使命",
@@ -138,11 +143,39 @@ const defaultContent: AboutContent = {
   },
 };
 
+function LanguageTabs({
+  activeLang,
+  onChange,
+}: {
+  activeLang: Locale;
+  onChange: (lang: Locale) => void;
+}) {
+  return (
+    <>
+      <CmsLanguageTabs activeLang={activeLang} onChange={onChange} />
+      <div className="hidden">
+      {(["th", "en", "zh"] as const).map((lang) => (
+        <button
+          key={lang}
+          onClick={() => onChange(lang)}
+          className={`px-8 py-3 rounded-[1.5rem] text-sm font-bold uppercase tracking-widest transition-all ${
+            activeLang === lang ? "bg-[#002548] text-white shadow-lg" : "text-slate-400 hover:text-slate-600 hover:bg-slate-50"
+          }`}
+        >
+          {lang === "th" ? "ไทย" : lang === "en" ? "English" : "中文"}
+        </button>
+      ))}
+      </div>
+    </>
+  );
+}
+
 export default function AboutManagement() {
   const [activeLang, setActiveLang] = useState<Locale>("th");
   const [content, setContent] = useState<AboutContent>(defaultContent);
   const [isLoading, setIsLoading] = useState(true);
   const [saveStatus, setSaveStatus] = useState<CmsSaveStatus>("idle");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [adminLang, setAdminLang] = useState<string>("th");
 
   // Strength Modal States
@@ -241,12 +274,20 @@ export default function AboutManagement() {
 
   const handleSave = async () => {
     setSaveStatus("saving");
-    const result = await savePageContent("about", content);
+    setErrorMessage(null);
+    try {
+      const result = await savePageContent("about", content);
 
-    if (result.success) {
-      setSaveStatus("success");
-    } else {
+      if (result.success) {
+        setSaveStatus("success");
+      } else {
+        setSaveStatus("error");
+        setErrorMessage(result.error || "Failed to save changes");
+      }
+    } catch (e) {
+      console.error("Save failure:", e);
       setSaveStatus("error");
+      setErrorMessage(e instanceof Error ? e.message : "A critical error occurred");
     }
   };
 
@@ -274,7 +315,7 @@ export default function AboutManagement() {
   const langContent = content[activeLang];
 
   return (
-    <div className="space-y-12 animate-in fade-in duration-700 font-kanit text-[16px]">
+    <div className="space-y-12 animate-in fade-in duration-700 font-kanit">
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-8">
         <div>
           <h2 className="text-4xl font-bold text-slate-800 tracking-tight text-[32px]">
@@ -284,30 +325,29 @@ export default function AboutManagement() {
             เพิ่มส่วนที่หน้า About ใช้งานจริงให้แก้ไขผ่าน CMS ได้ครบ
           </p>
         </div>
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+          <LanguageTabs activeLang={activeLang} onChange={setActiveLang} />
+          <CmsSaveButton onClick={handleSave} saving={saveStatus === "saving"} label="Save" title="Save" />
+        </div>
       </section>
-
-      <button
-        onClick={handleSave}
-        className="fixed bottom-4 right-4 md:bottom-6 md:right-6 w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center shadow-2xl z-50 transition-all hover:-translate-y-2 active:scale-90 bg-[#002548] text-white hover:bg-slate-800"
-        title="Save"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-      </button>
 
       <CmsSaveToast
         status={saveStatus}
         onClear={() => setSaveStatus("idle")}
         messages={{
-          saving: { th: "กำลังบันทึกข้อมูลหน้าเกี่ยวกับเรา...", en: "Saving About page changes...", zh: "正在保存关于我们内容..." }[adminLang as "th" | "en" | "zh"] || "Saving...",
-          success: { th: "บันทึกข้อมูลหน้าเกี่ยวกับเราเรียบร้อยแล้ว", en: "About page saved successfully.", zh: "关于我们内容保存成功。" }[adminLang as "th" | "en" | "zh"] || "Saved.",
-          error: { th: "ไม่สามารถบันทึกข้อมูลหน้าเกี่ยวกับเราได้", en: "Unable to save the About page.", zh: "无法保存关于我们内容。" }[adminLang as "th" | "en" | "zh"] || "Error.",
+          saving: { th: "กำลังบันทึกข้อมูลหน้าเกี่ยวกับเรา...", en: "Saving About page changes...", zh: "正在保存关于เรา内容..." }[adminLang as "th" | "en" | "zh"] || "Saving...",
+          success: { th: "บันทึกข้อมูลหน้าเกี่ยวกับเราเรียบร้อยแล้ว", en: "About page saved successfully.", zh: "关于เรา内容保存成功。" }[adminLang as "th" | "en" | "zh"] || "Saved.",
+          error: { th: "ไม่สามารถบันทึกข้อมูลหน้าเกี่ยวกับเราได้", en: "Unable to save the About page.", zh: "无法保存关于เรา内容..." }[adminLang as "th" | "en" | "zh"] || "Error.",
         }}
+        detailedError={errorMessage}
       />
 
-      <CmsLanguageTabs activeLang={activeLang} onChange={setActiveLang} />
+      <div className="hidden">
+        <LanguageTabs activeLang={activeLang} onChange={setActiveLang} />
+      </div>
 
       <div className="space-y-10">
-        <section className="bg-white border border-slate-100 rounded-[2rem] md:rounded-[3rem] shadow-sm overflow-hidden">
+        <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
           <div className="p-6 md:p-8 border-b border-slate-50 bg-slate-50/30">
             <h3 className="text-xl font-bold text-slate-800">1. Hero</h3>
           </div>
@@ -318,42 +358,38 @@ export default function AboutManagement() {
               <textarea className="w-full px-5 py-4 bg-slate-50 rounded-2xl min-h-[140px]" value={langContent.heroBody} onChange={(e) => updateLang("heroBody", e.target.value)} placeholder="Hero body" />
               
             </div>
-            <div className="space-y-2">
-              <CmsAssetUploadButton
-                src={content.images.hero}
-                alt="About hero preview"
-                aspectClassName="aspect-video"
-                onUploaded={(url) => updateImage("hero", url)}
-                pathPrefix="about"
-              />
-              <p className="text-center text-[11px] font-semibold text-[#002548]/70">ขนาดแนะนำ: 1920 x 1080 px</p>
-            </div>
+            <CmsAssetUploadButton
+              src={content.images.hero}
+              alt="About hero preview"
+              aspectClassName="aspect-video"
+              onUploaded={(url) => updateImage("hero", url)}
+              pathPrefix="about"
+            />
           </div>
         </section>
 
-        <section className="bg-white border border-slate-100 rounded-[2rem] md:rounded-[3rem] shadow-sm overflow-hidden">
+        <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
           <div className="p-6 md:p-8 border-b border-slate-50 bg-slate-50/30">
             <h3 className="text-xl font-bold text-slate-800">2. Story</h3>
           </div>
           <div className="p-6 md:p-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div className="space-y-5">
-              <input className="w-full px-5 py-4 bg-slate-50 rounded-2xl text-lg font-bold" value={langContent.storyTitle} onChange={(e) => updateLang("storyTitle", e.target.value)} placeholder="Story title" />
-              <textarea className="w-full px-5 py-4 bg-slate-50 rounded-2xl min-h-[180px] leading-relaxed" value={langContent.storyBody} onChange={(e) => updateLang("storyBody", e.target.value)} placeholder="Story body" />
+              <input className="w-full px-5 py-4 bg-slate-50 rounded-2xl" value={langContent.storyLabel} onChange={(e) => updateLang("storyLabel", e.target.value)} placeholder="Story label" />
+              <input className="w-full px-5 py-4 bg-slate-50 rounded-2xl" value={langContent.storyTitle} onChange={(e) => updateLang("storyTitle", e.target.value)} placeholder="Story title" />
+              <textarea className="w-full px-5 py-4 bg-slate-50 rounded-2xl min-h-[180px]" value={langContent.storyBody} onChange={(e) => updateLang("storyBody", e.target.value)} placeholder="Story body" />
+              
             </div>
-            <div className="space-y-2">
-              <CmsAssetUploadButton
-                src={content.images.story}
-                alt="About story preview"
-                aspectClassName="aspect-[4/5]"
-                onUploaded={(url) => updateImage("story", url)}
-                pathPrefix="about"
-              />
-              <p className="text-center text-[11px] font-semibold text-[#002548]/70">ขนาดแนะนำ: 1200 x 1500 px</p>
-            </div>
+            <CmsAssetUploadButton
+              src={content.images.story}
+              alt="About story preview"
+              aspectClassName="aspect-[4/5]"
+              onUploaded={(url) => updateImage("story", url)}
+              pathPrefix="about"
+            />
           </div>
         </section>
 
-        <section className="bg-white border border-slate-100 rounded-[2rem] md:rounded-[3rem] shadow-sm overflow-hidden">
+        <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
           <div className="p-6 md:p-8 border-b border-slate-50 bg-slate-50/30">
             <h3 className="text-xl font-bold text-slate-800">3. Mission / Sustainability</h3>
           </div>
@@ -666,7 +702,6 @@ export default function AboutManagement() {
                           onUploaded={(url) => updateLeader(activeLeaderIndex, "image", url)}
                           pathPrefix="about"
                         />
-                        <p className="mt-2 text-center text-[11px] font-semibold text-[#002548]/70">ขนาดแนะนำ: 1200 x 1600 px</p>
                       </div>
                       <div className="flex items-start gap-4 md:gap-5 rounded-[2rem] md:rounded-[2.5rem] bg-[#002548]/5 p-6 md:p-8 border border-[#002548]/10">
                         <div className="flex h-10 w-10 md:h-12 md:w-12 shrink-0 items-center justify-center rounded-full bg-[#002548] text-white shadow-xl mt-1">

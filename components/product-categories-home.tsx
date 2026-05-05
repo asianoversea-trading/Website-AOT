@@ -19,7 +19,7 @@ export function ProductCategoriesHome({
   locale,
 }: ProductCategoriesHomeProps) {
   return (
-    <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-6">
+    <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:mt-12 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-6">
       {categories.map((item, index) => (
         <Link
           key={item.id}
@@ -28,7 +28,7 @@ export function ProductCategoriesHome({
           style={{ transitionDelay: `${index * 100}ms` }}
         >
           <div
-            className={`mx-auto flex aspect-square w-full max-w-[13rem] items-center justify-center overflow-hidden rounded-full border shadow-[0_14px_30px_rgba(31,36,32,0.08)] transition duration-500 group-hover:-translate-y-2 group-hover:shadow-[0_20px_36px_rgba(31,36,32,0.14)] ${
+            className={`mx-auto flex aspect-square w-full max-w-[9rem] sm:max-w-[13rem] items-center justify-center overflow-hidden rounded-full border shadow-[0_10px_25px_rgba(31,36,32,0.06)] transition duration-500 group-hover:-translate-y-2 group-hover:shadow-[0_20px_36px_rgba(31,36,32,0.14)] ${
               index === 0 ? "border-[#95bb72] ring-4 ring-[#eef4df]" : "border-[#eef1e4]"
             } ${item.is_in_season === false ? "opacity-90 grayscale-[0.6]" : ""}`}
           >
@@ -67,7 +67,7 @@ export function ProductCategoriesHome({
             </div>
           </div>
           <h3
-            className={`mt-5 font-[family-name:var(--font-montserrat)] text-2xl font-semibold tracking-normal transition-colors duration-300 ${
+            className={`mt-4 sm:mt-5 font-[family-name:var(--font-montserrat)] text-xl sm:text-2xl font-semibold tracking-normal transition-colors duration-300 ${
               item.is_in_season === false
                 ? "text-slate-400"
                 : "text-[var(--brand-primary)] group-hover:text-[#6f9152]"

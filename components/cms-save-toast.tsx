@@ -15,14 +15,15 @@ type CmsSaveToastProps = {
     success: string;
     error: string;
   };
+  detailedError?: string | null;
 };
 
 type CmsSaveToastLabels = Record<"th" | "en" | "zh", Record<Exclude<CmsSaveStatus, "idle">, string>>;
 
-const TOAST_EXIT_MS = 360;
+const TOAST_EXIT_MS = 440;
 const TOAST_VISIBLE_MS = 3000;
 
-export function CmsSaveToast({ status, onClear, messages }: CmsSaveToastProps) {
+export function CmsSaveToast({ status, onClear, messages, detailedError }: CmsSaveToastProps) {
   const [renderStatus, setRenderStatus] = useState<CmsSaveStatus>("idle");
   const [isVisible, setIsVisible] = useState(false);
   const [adminLang, setAdminLang] = useState<keyof CmsSaveToastLabels>(() => {
@@ -81,19 +82,22 @@ export function CmsSaveToast({ status, onClear, messages }: CmsSaveToastProps) {
       return;
     }
 
+    // Errors stay longer if they have details
+    const visibleMs = status === "error" && detailedError ? 8000 : TOAST_VISIBLE_MS;
+
     const hideTimer = window.setTimeout(() => {
       setIsVisible(false);
-    }, TOAST_VISIBLE_MS);
+    }, visibleMs);
 
     const clearTimer = window.setTimeout(() => {
       onClear();
-    }, TOAST_VISIBLE_MS + TOAST_EXIT_MS);
+    }, visibleMs + TOAST_EXIT_MS);
 
     return () => {
       window.clearTimeout(hideTimer);
       window.clearTimeout(clearTimer);
     };
-  }, [onClear, status]);
+  }, [onClear, status, detailedError]);
 
   if (renderStatus === "idle") {
     return null;
@@ -109,25 +113,25 @@ export function CmsSaveToast({ status, onClear, messages }: CmsSaveToastProps) {
 
   const toneByStatus = {
     saving: {
-      container: "border-[#002548]/10 bg-white text-[#002548]",
-      iconWrap: "bg-[#002548]/8 text-[#002548]",
-      icon: <Loader2 className="h-4 w-4 animate-spin" />,
+      container: "border-[#EEEEEE] bg-white text-[#171A20]",
+      iconWrap: "text-[#3E6AE1]",
+      icon: <Loader2 className="h-[18px] w-[18px] animate-spin" />,
       label: labels.saving,
       message: messages.saving,
     },
     success: {
-      container: "border-emerald-200 bg-white text-emerald-700",
-      iconWrap: "bg-emerald-50 text-emerald-600",
-      icon: <CheckCircle2 className="h-4 w-4" />,
+      container: "border-[#EEEEEE] bg-white text-[#171A20]",
+      iconWrap: "text-[#3E6AE1]",
+      icon: <CheckCircle2 className="h-[18px] w-[18px]" />,
       label: labels.success,
       message: messages.success,
     },
     error: {
-      container: "border-red-200 bg-white text-red-700",
-      iconWrap: "bg-red-50 text-red-500",
-      icon: <AlertTriangle className="h-4 w-4" />,
+      container: "border-red-100 bg-white text-red-700",
+      iconWrap: "text-red-500",
+      icon: <AlertTriangle className="h-[18px] w-[18px]" />,
       label: labels.error,
-      message: messages.error,
+      message: detailedError || messages.error,
     },
   } as const;
 
@@ -135,37 +139,39 @@ export function CmsSaveToast({ status, onClear, messages }: CmsSaveToastProps) {
 
   return (
     <AdminPortal>
-      <div className="pointer-events-none fixed right-4 top-20 z-[9999] w-fit max-w-[304px] sm:right-5 sm:top-22 md:right-6 md:top-24 lg:right-7 lg:top-24">
+      <div className="pointer-events-none fixed right-0 top-16 z-[9999] w-full max-w-[340px] p-4 sm:p-6 lg:p-10">
         <div
-          className={`pointer-events-auto overflow-hidden rounded-xl border transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          className={`pointer-events-auto overflow-hidden rounded-md border transition-[opacity,transform,box-shadow] duration-[440ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
             tone.container
           } ${
             isVisible
-              ? "translate-y-0 scale-100 opacity-100"
-              : "-translate-y-4 scale-95 opacity-0"
+              ? "translate-x-0 scale-100 opacity-100 shadow-[0_8px_22px_rgba(0,0,0,0.07)]"
+              : "translate-x-5 scale-[0.98] opacity-0 shadow-[0_4px_12px_rgba(0,0,0,0.03)]"
           }`}
           role="status"
           aria-live="polite"
         >
-          <div className="flex items-center gap-3 py-2.5 pl-3.5 pr-2.5 sm:gap-3.5 sm:py-3 sm:pl-3.5 sm:pr-2.5">
-            <span className={`flex h-7.5 w-7.5 shrink-0 items-center justify-center rounded-lg ${tone.iconWrap}`}>
+          <div className="flex items-center gap-[1.05rem] p-[1.1rem]">
+            <span className={`flex shrink-0 items-center justify-center ${tone.iconWrap}`}>
               {tone.icon}
             </span>
-            <div className="min-w-[144px] flex-1 sm:min-w-[164px]">
-              <p className="text-[9px] font-black uppercase tracking-[0.18em] opacity-40 leading-none">
-                {tone.label}
-              </p>
-              <p className="mt-1 text-[11px] font-bold tracking-tight leading-snug text-current sm:text-[12px]">
+            <div className="flex-1 overflow-hidden">
+              <p className="text-sm font-medium tracking-wide text-[#171A20] break-words">
                 {tone.message}
               </p>
             </div>
             <button 
               onClick={onClear}
-              className="rounded-md p-1 text-slate-300 transition-colors hover:bg-slate-100 hover:text-slate-600"
+              className="p-1 text-[#D0D1D2] transition-colors duration-300 hover:text-[#171A20]"
             >
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
           </div>
+          {renderStatus === "saving" && (
+            <div className="h-[2px] w-full bg-[#F4F4F4]">
+              <div className="h-full bg-[#3E6AE1] animate-[progress_2s_ease-in-out_infinite]" style={{ width: "30%" }} />
+            </div>
+          )}
         </div>
       </div>
     </AdminPortal>

@@ -2,9 +2,11 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import { Loader2 } from "lucide-react";
+import { Loader2, Upload } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { CMS_ASSET_BUCKET, formatStorageError } from "@/lib/storage";
+import { getSignedUploadUrl } from "@/lib/actions";
+import { compressImage } from "@/lib/image-compression";
 
 type CmsAssetUploadButtonProps = {
   src: string;
@@ -40,7 +42,7 @@ export function CmsAssetUploadButton({
   label = "อัปโหลดรูปใหม่",
   onUploaded,
   pathPrefix = "cms",
-  sizes = "100vw",
+  sizes = "(max-width: 1024px) 100vw, 800px",
 }: CmsAssetUploadButtonProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -56,12 +58,26 @@ export function CmsAssetUploadButton({
       setIsUploading(true);
       setErrorMessage(null);
 
-      const extension = file.name.split(".").pop()?.toLowerCase() || "bin";
-      const filename = `${pathPrefix}/${slugifyFilename(file.name)}-${Date.now()}.${extension}`;
+      // 1. Compress Image
+      const processedFile = await compressImage(file);
 
+      // 2. Check size
+      if (processedFile.size > 50 * 1024 * 1024) {
+        throw new Error("ไฟล์ใหญ่เกิน 50MB");
+      }
+
+      const extension = processedFile.name.split(".").pop()?.toLowerCase() || "jpg";
+      const filename = `images/${pathPrefix}/${slugifyFilename(processedFile.name)}-${Date.now()}.${extension}`;
+
+      // 3. Get Signed URL via Server Action
+      const res = await getSignedUploadUrl(filename);
+      if (!res.success || !res.signedUrl) throw new Error(res.error || "Failed to get upload URL");
+
+      // 4. Upload directly to Supabase using Signed URL
       const { error: uploadError } = await supabase.storage
         .from(CMS_ASSET_BUCKET)
-        .upload(filename, file);
+        .uploadToSignedUrl(filename, res.token!, processedFile, { contentType: processedFile.type });
+
       if (uploadError) throw uploadError;
 
       const {
@@ -70,12 +86,8 @@ export function CmsAssetUploadButton({
 
       onUploaded(publicUrl);
     } catch (error) {
-      console.error("[CMS Asset Upload] Failed to upload asset", {
-        bucket: CMS_ASSET_BUCKET,
-        error,
-      });
-      const message = formatStorageError(error);
-      setErrorMessage(message);
+      console.error("[CMS Asset Upload] Error:", error);
+      setErrorMessage(formatStorageError(error));
     } finally {
       setIsUploading(false);
     }
@@ -85,7 +97,7 @@ export function CmsAssetUploadButton({
     <div className={`space-y-2 ${className}`}>
       <input ref={inputRef} type="file" accept={accept} className="hidden" onChange={handleFileChange} />
 
-      <div className="group relative overflow-hidden rounded-2xl bg-slate-100">
+      <div className="group relative overflow-hidden rounded-2xl bg-slate-100 shadow-sm border border-slate-100">
         <div className={`relative w-full ${aspectClassName}`}>
           <Image src={src} alt={alt} fill sizes={sizes} className={imageClassName} />
 
@@ -94,17 +106,22 @@ export function CmsAssetUploadButton({
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={isUploading}
-              className="rounded-2xl border border-white/30 bg-white/20 px-5 py-3 font-kanit text-sm font-medium text-white shadow-lg backdrop-blur-md transition hover:bg-white/30 disabled:cursor-not-allowed disabled:opacity-70"
+              className="rounded-2xl border border-white/30 bg-white/20 px-6 py-3 font-kanit text-xs font-black uppercase tracking-widest text-white shadow-lg backdrop-blur-md transition hover:bg-white/30 disabled:cursor-not-allowed disabled:opacity-70"
             >
               <span className="inline-flex items-center gap-2">
-                {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                 {isUploading ? "กำลังอัปโหลด..." : label}
               </span>
             </button>
           </div>
         </div>
       </div>
-      {errorMessage ? <p className="text-xs text-red-500">{errorMessage}</p> : null}
+
+      {errorMessage ? (
+        <p className="text-[10px] font-bold uppercase tracking-wide text-red-500 bg-red-50 p-3 rounded-lg border border-red-100 animate-shake">
+          {errorMessage}
+        </p>
+      ) : null}
     </div>
   );
 }

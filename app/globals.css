@@ -2,7 +2,7 @@
 
 @layer base {
   :root {
-    --brand-primary: #002548;
+    --brand-primary: #002D52;
     --brand-secondary: #95bb72;
     --brand-bg: #f4f7eb;
     --brand-section-bg: #ffffff;
@@ -13,7 +13,7 @@
     --font-montserrat: var(--font-montserrat);
     --font-open-sans: var(--font-open-sans);
     --font-prompt: var(--font-prompt);
-    --font-admin: var(--font-kanit), "Maitree", serif;
+    --font-admin: var(--font-sf-pro), var(--font-prompt), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
 
   [data-theme='gold'] {
@@ -34,43 +34,54 @@
     color: var(--brand-text);
   }
 
-  /* Global Typography - Following Premium Standards */
+  /* Global Typography - Following Tesla Engineered Standards (Enhanced for Client) */
   body {
     font-family: var(--font-open-sans), var(--font-prompt), sans-serif;
-    font-size: 1rem;
-    line-height: 1.8;
+    font-size: 1rem; /* Increased to 16px for better readability */
+    line-height: 1.5;
+    font-weight: 400;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   @media (min-width: 768px) {
     body {
-      font-size: 1.125rem;
+      font-size: 1.05rem; /* ~16.8px */
     }
   }
 
   h1 {
     font-family: var(--font-montserrat), var(--font-prompt), sans-serif;
-    font-size: 2.25rem;
-    font-weight: 700;
+    font-size: 2.75rem; /* ~44px */
+    font-weight: 500;
     line-height: 1.2;
-  }
-
-  @media (min-width: 768px) {
-    h1 {
-      font-size: 4.5rem;
-    }
+    letter-spacing: -0.01em;
   }
 
   h2 {
     font-family: var(--font-montserrat), var(--font-prompt), sans-serif;
-    font-size: 2rem;
-    font-weight: 600;
+    font-size: 1.75rem;
+    font-weight: 500;
     line-height: 1.3;
   }
 
-  @media (min-width: 768px) {
-    h2 {
-      font-size: 3rem;
-    }
+  /* Premium Smooth Transitions */
+  button, input, textarea, select, a, .card {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Interactive Inputs - Tesla Inspired */
+  .admin-theme input, 
+  .admin-theme textarea {
+    border: 1px solid #E2E8F0;
+    background-color: #F8FAFC;
+  }
+
+  .admin-theme input:focus,
+  .admin-theme textarea:focus {
+    outline: none !important;
+    border-color: #002D52 !important;
+    background-color: #FFFFFF !important;
+    box-shadow: 0 0 0 4px rgba(0, 45, 82, 0.08) !important;
   }
 
   /* Language Specific Font Weight Adjustments */
@@ -83,6 +94,10 @@
   html[lang="th"] h3, 
   html[lang="th"] h4 {
     font-family: var(--font-prompt), var(--font-montserrat), sans-serif;
+  }
+
+  .font-admin-suite {
+    font-family: var(--font-admin) !important;
   }
 
   /* Admin Specific - Kanit Font Support */
@@ -202,7 +217,7 @@
   .admin-theme input:focus,
   .admin-theme textarea:focus,
   .admin-theme select:focus {
-    border-color: #002548 !important;
+    border-color: #002D52 !important;
     box-shadow: 0 0 0 4px rgba(0, 37, 72, 0.08), inset 0 1px 2px rgba(148, 163, 184, 0.12) !important;
     outline: none !important;
   }

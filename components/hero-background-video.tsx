@@ -28,10 +28,21 @@ export function HeroBackgroundVideo({ className, src, poster }: HeroBackgroundVi
       setIsVideoReady(true);
     };
 
-    if (video.readyState >= 3) { // Have enough data to play
-      // Use requestAnimationFrame to avoid synchronous setState in effect
+    // Optimization for slow networks (e.g. China): 
+    // If video takes too long to load, we stick with the poster to prevent a blank screen.
+    const loadTimeout = setTimeout(() => {
+      if (!isVideoReady && video.readyState < 3) {
+        console.warn("Video load timed out. Continuing with poster.");
+        // We stop listening to ready events to keep the poster visible.
+        video.removeEventListener("loadeddata", handleReady);
+        video.removeEventListener("canplay", handleReady);
+      }
+    }, 5000);
+
+    if (video.readyState >= 3) { 
       requestAnimationFrame(() => {
         setIsVideoReady(true);
+        clearTimeout(loadTimeout);
       });
     } else {
       video.addEventListener("loadeddata", handleReady, { once: true });
@@ -41,12 +52,9 @@ export function HeroBackgroundVideo({ className, src, poster }: HeroBackgroundVi
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          video.play().catch(() => {
-            // Ignore autoplay failures.
-          });
-          // Do not disconnect, we might need to play/pause later if needed, 
-          // but user wants it simple. 
-          // Actually, let's keep it simple.
+          video.play().catch(() => {});
+        } else {
+          video.pause(); // Pause when out of view to save CPU/Battery
         }
       },
       { threshold: 0.1 },
@@ -55,11 +63,12 @@ export function HeroBackgroundVideo({ className, src, poster }: HeroBackgroundVi
     observer.observe(video);
 
     return () => {
+      clearTimeout(loadTimeout);
       observer.disconnect();
       video.removeEventListener("loadeddata", handleReady);
       video.removeEventListener("canplay", handleReady);
     };
-  }, [resolvedSrc]);
+  }, [resolvedSrc, isVideoReady]);
 
   return (
     <>
@@ -70,7 +79,7 @@ export function HeroBackgroundVideo({ className, src, poster }: HeroBackgroundVi
           aria-hidden="true"
           fill
           sizes="100vw"
-          className={`${className ?? ""} absolute inset-0 transition-opacity duration-700 ${
+          className={`${className ?? ""} absolute inset-0 transition-opacity duration-1000 ${
             isVideoReady ? "opacity-0" : "opacity-100"
           }`}
         />
@@ -84,7 +93,7 @@ export function HeroBackgroundVideo({ className, src, poster }: HeroBackgroundVi
         loop
         muted
         playsInline
-        preload="auto"
+        preload="metadata"
       >
         <source src={resolvedSrc} type="video/mp4" />
       </video>

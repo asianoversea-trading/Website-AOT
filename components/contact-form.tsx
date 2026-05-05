@@ -108,7 +108,7 @@ export function ContactForm({ copy, lang }: ContactFormProps) {
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
           </svg>
         </div>
-        <h2 className="font-[family-name:var(--font-montserrat)] text-3xl font-semibold text-[#002548] md:text-5xl">
+        <h2 className="font-[family-name:var(--font-montserrat)] text-3xl font-semibold text-[#002D52] md:text-5xl">
           {labels.successHeader}
         </h2>
         <p className="mt-5 max-w-md text-base leading-[1.7] text-slate-600 md:text-lg">
@@ -126,7 +126,7 @@ export function ContactForm({ copy, lang }: ContactFormProps) {
 
   return (
     <div className="bg-white p-8 shadow-sm sm:p-10 lg:col-span-7 lg:p-14 reveal text-[16px]">
-      <h2 className="font-[family-name:var(--font-montserrat)] text-3xl font-semibold text-[#002548] md:text-5xl">
+      <h2 className="font-[family-name:var(--font-montserrat)] text-3xl font-semibold text-[#002D52] md:text-5xl">
         {copy.formTitle}
       </h2>
       <p className="mt-5 max-w-2xl text-base leading-[1.7] text-slate-600 md:text-lg">
@@ -146,7 +146,7 @@ export function ContactForm({ copy, lang }: ContactFormProps) {
               value={formData.name}
               onChange={handleChange}
               placeholder={copy.placeholders.name}
-              className="w-full border-0 border-b border-slate-300 bg-transparent px-0 py-4 text-sm placeholder:text-slate-300 focus:border-b-2 focus:border-[#002548] focus:ring-0"
+              className="w-full border-0 border-b border-slate-300 bg-transparent px-0 py-4 text-sm placeholder:text-slate-300 focus:border-b-2 focus:border-[#002D52] focus:ring-0"
               suppressHydrationWarning
             />
           </div>
@@ -161,7 +161,7 @@ export function ContactForm({ copy, lang }: ContactFormProps) {
               value={formData.email}
               onChange={handleChange}
               placeholder={copy.placeholders.email}
-              className="w-full border-0 border-b border-slate-300 bg-transparent px-0 py-4 text-sm placeholder:text-slate-300 focus:border-b-2 focus:border-[#002548] focus:ring-0"
+              className="w-full border-0 border-b border-slate-300 bg-transparent px-0 py-4 text-sm placeholder:text-slate-300 focus:border-b-2 focus:border-[#002D52] focus:ring-0"
               suppressHydrationWarning
             />
           </div>
@@ -176,7 +176,7 @@ export function ContactForm({ copy, lang }: ContactFormProps) {
               name="subject"
               value={formData.subject}
               onChange={handleChange}
-              className="w-full appearance-none border-0 border-b border-slate-300 bg-transparent px-0 py-4 text-sm focus:border-b-2 focus:border-[#002548] focus:ring-0"
+              className="w-full appearance-none border-0 border-b border-slate-300 bg-transparent px-0 py-4 text-sm focus:border-b-2 focus:border-[#002D52] focus:ring-0"
               suppressHydrationWarning
             >
               {copy.options.map((option) => (
@@ -194,7 +194,7 @@ export function ContactForm({ copy, lang }: ContactFormProps) {
               value={formData.timeline}
               onChange={handleChange}
               placeholder={copy.placeholders.timeline}
-              className="w-full border-0 border-b border-slate-300 bg-transparent px-0 py-4 text-sm placeholder:text-slate-300 focus:border-b-2 focus:border-[#002548] focus:ring-0"
+              className="w-full border-0 border-b border-slate-300 bg-transparent px-0 py-4 text-sm placeholder:text-slate-300 focus:border-b-2 focus:border-[#002D52] focus:ring-0"
               suppressHydrationWarning
             />
           </div>
@@ -210,7 +210,7 @@ export function ContactForm({ copy, lang }: ContactFormProps) {
             value={formData.message}
             onChange={handleChange}
             placeholder={copy.placeholders.details}
-            className="w-full resize-none border-0 border-b border-slate-300 bg-transparent px-0 py-4 text-sm placeholder:text-slate-300 focus:border-b-2 focus:border-[#002548] focus:ring-0"
+            className="w-full resize-none border-0 border-b border-slate-300 bg-transparent px-0 py-4 text-sm placeholder:text-slate-300 focus:border-b-2 focus:border-[#002D52] focus:ring-0"
             suppressHydrationWarning
           />
         </div>
@@ -218,12 +218,12 @@ export function ContactForm({ copy, lang }: ContactFormProps) {
         <button
           disabled={isLoading}
           type="submit"
-          className="inline-flex min-w-[10rem] items-center justify-center rounded-md border-2 border-[#002548] bg-transparent px-7 py-4 text-center font-[family-name:var(--font-montserrat)] text-base font-medium text-[#002548] transition duration-300 hover:-translate-y-0.5 hover:border-[#003366] hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex min-w-[11rem] items-center justify-center rounded-md border-2 border-[#002D52] bg-[#002D52] px-9 py-4.5 text-center font-[family-name:var(--font-montserrat)] text-lg font-semibold text-white transition duration-300 hover:bg-transparent hover:text-[#002D52] disabled:opacity-50 disabled:cursor-not-allowed"
           suppressHydrationWarning
         >
           {isLoading ? (
             <span className="flex items-center gap-2">
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#002548] border-t-transparent" />
+              <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent group-hover:border-[#002D52]" />
               {labels.sending}
             </span>
           ) : copy.submit}
